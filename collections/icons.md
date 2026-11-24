@@ -10,6 +10,12 @@ An open source framework that brings popular icon sets together, with an icon br
 
 - **Tags:** icons, svg, open-source, developer-tools
 
+## [Iconoir](https://iconoir.com/)
+
+A free, open source icon library available as SVG, with packages for React, React Native, Vue, and Flutter. The icons are licensed under MIT.
+
+- **Tags:** icons, svg, open-source, react, vue
+
 ## [Lordicon](https://lordicon.com/)
 
 A library of animated icons that you can customize and export in formats such as Lottie, SVG, GIF, and MP4. Free icons require attribution; see its [licenses page](https://lordicon.com/licenses) for what paid plans add.
