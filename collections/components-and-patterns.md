@@ -4,6 +4,12 @@ Focused galleries for individual website sections and UI patterns.
 
 [Back to the collection](../README.md)
 
+## [Canvas UI](https://canvasui.dev/)
+
+A library of canvas effects for HTML content, with WebGL and WebGPU versions for React, Vue, Svelte, Solid, Preact, and vanilla TypeScript. Install components with the shadcn CLI. Some effects require Chrome 157 or later; other browsers display the content with a fallback.
+
+- **Tags:** components, animation, react, vue, svelte, shadcn, webgl, webgpu
+
 ## [Oxygen UI](https://www.oxygenui.xyz/)
 
 An open-source React component library for Solana apps, with wallet, trading, chart, and transaction interfaces. Install components with the shadcn CLI.
