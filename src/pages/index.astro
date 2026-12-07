@@ -1,5 +1,11 @@
 ---
+import '@fontsource-variable/instrument-sans';
+import '../styles/global.css';
+import ResourceCard from '../components/ResourceCard.astro';
 import { collections } from '../lib/collections';
+
+const repository = 'https://github.com/Saikomantisu/inspirary';
+const resourceCount = collections.reduce((total, collection) => total + collection.resources.length, 0);
 ---
 
 <!doctype html>
@@ -7,24 +13,38 @@ import { collections } from '../lib/collections';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Inspirary</title>
+    <meta name="description" content="A curated collection of UI and UX references, from full websites and app interfaces to components, typography, icons, and images." />
+    <title>Inspirary · UI and UX references</title>
   </head>
-  <body>
-    <main>
-      <h1>Inspirary</h1>
-      {collections.map((collection) => (
-        <section>
-          <h2>{collection.name}</h2>
-          <ul>
-            {collection.resources.map((resource) => (
-              <li>
-                <a href={resource.url}>{resource.name}</a>
-                <div set:html={resource.descriptionHtml} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+  <body class="antialiased">
+    <a class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3" href="#main">Skip to content</a>
+    <header class="border-b border-line">
+      <div class="shell flex min-h-16 items-center justify-between gap-4">
+        <a href={import.meta.env.BASE_URL} class="inline-flex min-h-11 items-center gap-2.5 rounded-sm text-lg font-semibold tracking-tight">
+          <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          Inspirary
+        </a>
+        <a class="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={`${repository}/blob/master/CONTRIBUTING.md`}>
+          Contribute <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+    <main class="shell pb-14" id="main">
+      <div class="pt-9 pb-7 sm:pt-13 sm:pb-9">
+        <h1 class="max-w-[19ch] text-[clamp(2.4rem,5vw,4.4rem)] leading-[1.02] font-semibold tracking-[-0.055em]">Design references worth keeping.</h1>
+        <p class="mt-4 max-w-[58ch] text-lg leading-relaxed text-muted">Curated UI and UX findings for your next project, from full websites to the details that make them work.</p>
+      </div>
+      <section aria-labelledby="results-heading">
+        <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line pt-5">
+          <h2 class="text-xl font-semibold tracking-tight" id="results-heading">Browse resources</h2>
+          <p class="text-sm tabular-nums text-muted">{resourceCount} resources</p>
+        </div>
+        <ul class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {collections.flatMap((collection) => collection.resources.map((resource) => (
+            <ResourceCard {...resource} category={collection} />
+          )))}
+        </ul>
+      </section>
     </main>
   </body>
 </html>

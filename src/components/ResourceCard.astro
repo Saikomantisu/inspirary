@@ -1,0 +1,27 @@
+---
+interface Props {
+  name: string;
+  url: string;
+  descriptionHtml: string;
+  tags: string[];
+  category: { id: string; name: string };
+}
+
+const { name, url, descriptionHtml, tags, category } = Astro.props;
+---
+
+<!-- Card and chip structure adapted from David UI's MIT-licensed HTML components. -->
+<li class="resource-card flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 sm:p-6" data-resource data-category={category.id}>
+  <p class="mb-2 text-sm font-medium text-muted">{category.name}</p>
+  <h3 class="text-xl leading-tight font-semibold tracking-tight">
+    <a class="resource-link inline-flex items-baseline gap-2 rounded-sm hover:text-accent hover:underline hover:underline-offset-4" href={url}>
+      <span data-name class="wrap-anywhere">{name}</span><span class="shrink-0 text-sm text-accent" aria-hidden="true">↗</span>
+    </a>
+  </h3>
+  <div class="description mt-3 mb-5 flex-1 text-base leading-relaxed text-muted wrap-anywhere" data-description set:html={descriptionHtml} />
+  <ul class="flex flex-wrap gap-1.5" aria-label={`Tags for ${name}`}>
+    {tags.map((tag) => (
+      <li class="rounded-md bg-paper px-2 py-1 text-sm leading-tight text-muted wrap-anywhere" data-tag={tag}>{tag}</li>
+    ))}
+  </ul>
+</li>
