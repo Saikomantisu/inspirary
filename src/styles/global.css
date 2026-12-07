@@ -33,7 +33,18 @@ body { background: var(--color-paper); color: var(--color-ink); }
 
 .search-palette::backdrop { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
 .search-palette > form { max-block-size: inherit; }
+.search-palette input:focus-visible { outline: none; }
 .search-palette-results { max-block-size: 21rem; }
+.palette-key {
+  display: inline-grid;
+  min-width: 1.2rem;
+  place-items: center;
+  padding: 0 .25rem;
+  border: 1px solid var(--color-line);
+  border-radius: .25rem;
+  background: var(--color-paper);
+  font: inherit;
+}
 body:has(.search-palette[open]) { overflow: hidden; }
 
 @media (width < 40rem) {

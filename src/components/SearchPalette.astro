@@ -2,36 +2,66 @@
 import ChevronRight from 'reicon-astro/icons/ChevronRight.astro';
 import CloseCircle from 'reicon-astro/icons/CloseCircle.astro';
 import Search3 from 'reicon-astro/icons/Search3.astro';
+import Tag from 'reicon-astro/icons/Tag.astro';
+import Window from 'reicon-astro/icons/Window.astro';
+
+interface Props { quickTopics: { tag: string; label: string }[] }
+const { quickTopics } = Astro.props;
 ---
 
-<dialog id="search-palette" class="search-palette rounded-2xl border border-line bg-surface text-ink shadow-xl" aria-labelledby="search-palette-title" data-search-palette>
+<dialog id="search-palette" class="search-palette rounded-2xl border border-line bg-surface text-ink shadow-lg" aria-labelledby="search-palette-title" data-search-palette>
   <form class="flex flex-col" data-palette-form>
     <div class="shrink-0 border-b border-line px-3 pb-3 sm:px-4">
       <div class="flex min-h-12 items-center justify-between gap-3">
         <h2 id="search-palette-title" class="pl-1 text-base font-semibold tracking-tight">Search resources</h2>
-        <button class="inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent" type="button" aria-label="Close search" data-close-search>
+        <button class="inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent active:bg-accent/15" type="button" aria-label="Close search" data-close-search>
           <CloseCircle size={20} weight="Filled" aria-hidden="true" focusable="false" />
         </button>
       </div>
       <label for="palette-search" class="sr-only">Search resources</label>
       <div class="flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-paper px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
         <Search3 size={19} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
-        <input class="min-h-11 min-w-0 flex-1 outline-none placeholder:text-muted focus-visible:outline-none" id="palette-search" type="search" placeholder="Find a design resource…" autocomplete="off" autofocus />
+        <input class="min-h-11 min-w-0 flex-1 placeholder:text-muted" id="palette-search" type="search" placeholder="Find a design resource…" autocomplete="off" autofocus />
       </div>
     </div>
     <p class="sr-only" role="status" data-palette-status></p>
-    <p class="px-4 py-5 text-sm text-muted" data-palette-empty hidden>No matching resources.</p>
-    <ul class="search-palette-results min-h-0 overflow-y-auto overscroll-contain p-2" aria-label="Matching resources" data-palette-results></ul>
-    <div class="shrink-0 border-t border-line bg-paper p-2">
-      <button class="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-surface px-3 text-left text-sm font-semibold text-accent hover:bg-accent-soft disabled:cursor-default disabled:opacity-45" type="submit" data-palette-apply>
+    <div class="search-palette-results min-h-0 overflow-y-auto overscroll-contain" data-palette-content>
+      <section class="px-3 py-3 sm:px-4" aria-labelledby="palette-topics-title" data-palette-topics hidden>
+        <h3 id="palette-topics-title" class="mb-2 px-1 text-sm font-medium text-muted">Quick searches</h3>
+        <div class="flex flex-wrap gap-1.5">
+          {quickTopics.map(({ tag, label }) => (
+            <button class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 text-sm font-semibold hover:border-accent hover:bg-accent-soft active:bg-accent/15" type="button" data-palette-topic={tag}>
+              <Tag size={16} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+      <p class="px-4 py-5 text-sm text-muted" data-palette-empty hidden>No matching resources.</p>
+      <section class="p-2" aria-labelledby="palette-results-title" data-palette-result-section hidden>
+        <h3 id="palette-results-title" class="px-2 pt-1 pb-1.5 text-sm font-medium text-muted">Results</h3>
+        <ul class="space-y-0.5" aria-label="Matching resources" data-palette-results></ul>
+      </section>
+    </div>
+    <div class="shrink-0 border-t border-line bg-paper p-2" data-palette-apply-area hidden>
+      <button class="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-surface px-3 text-left text-sm font-semibold text-accent hover:bg-accent-soft active:bg-accent/15 disabled:cursor-default disabled:opacity-45" type="submit" data-palette-apply>
         <span data-palette-apply-label>Show results</span>
         <ChevronRight size={16} aria-hidden="true" focusable="false" />
       </button>
     </div>
+    <div class="hidden shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs text-muted sm:flex" aria-hidden="true">
+      <span class="inline-flex items-center gap-1.5"><kbd class="palette-key">↑</kbd><kbd class="palette-key">↓</kbd> Navigate</span>
+      <span class="inline-flex items-center gap-1.5"><kbd class="palette-key">Enter</kbd> Select</span>
+      <span class="inline-flex items-center gap-1.5"><kbd class="palette-key">Esc</kbd> Close</span>
+    </div>
   </form>
   <template data-palette-row>
     <li>
-      <a class="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 hover:bg-accent-soft focus-visible:bg-accent-soft focus-visible:outline-offset-[-2px]" data-palette-link>
+      <a class="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 hover:bg-accent-soft active:bg-accent/15 focus-visible:bg-accent-soft focus-visible:outline-offset-[-2px]" data-palette-link>
+        <span class="grid aspect-[3/2] w-13 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-paper" aria-hidden="true">
+          <img class="size-full object-cover object-top" alt="" width="52" height="35" loading="lazy" decoding="async" data-palette-image hidden />
+          <Window size={18} class="text-muted" focusable="false" data-palette-image-fallback />
+        </span>
         <span class="min-w-0 flex-1">
           <span class="block truncate text-sm font-semibold" data-palette-name></span>
           <span class="block truncate text-xs text-muted" data-palette-category></span>

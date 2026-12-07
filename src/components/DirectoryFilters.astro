@@ -7,14 +7,10 @@ import Tuning2 from 'reicon-astro/icons/Tuning2.astro';
 interface Props {
   categories: { id: string; name: string }[];
   tags: string[];
+  quickTopics: { tag: string; label: string }[];
 }
 
-const { categories, tags } = Astro.props;
-const quickTopics = [
-  { tag: 'onboarding', label: 'Onboarding' },
-  { tag: 'animation', label: 'Animation' },
-  { tag: 'typography', label: 'Typography' },
-].filter(({ tag }) => tags.includes(tag));
+const { categories, tags, quickTopics } = Astro.props;
 ---
 
 <!-- Search input and button patterns adapted from David UI's MIT-licensed HTML components. -->

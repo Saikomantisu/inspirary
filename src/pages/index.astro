@@ -14,6 +14,11 @@ const resources = collections.flatMap((category) => category.resources
 const screenshotResources = resources.filter(({ preview }) => preview);
 const textResources = resources.filter(({ preview }) => !preview);
 const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].sort();
+const quickTopics = [
+  { tag: 'onboarding', label: 'Onboarding' },
+  { tag: 'animation', label: 'Animation' },
+  { tag: 'typography', label: 'Typography' },
+].filter(({ tag }) => tags.includes(tag));
 ---
 
 <!doctype html>
@@ -28,7 +33,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
     <SiteHeader />
     <main class="shell pt-6 pb-14 sm:pt-9" id="main">
       <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:mb-5 sm:text-4xl" id="gallery-heading" tabindex="-1">Design gallery</h1>
-      <DirectoryFilters categories={collections} tags={tags} />
+      <DirectoryFilters categories={collections} tags={tags} quickTopics={quickTopics} />
       <section aria-labelledby="results-heading">
         <h2 class="sr-only" id="results-heading">Browse resources</h2>
         <p class="mb-3 text-sm tabular-nums text-muted sm:mb-4" tabindex="-1" data-result-count>{resources.length} resources</p>
@@ -62,7 +67,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
     <button class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 inline-grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-accent shadow-sm hover:bg-accent-soft" type="button" aria-label="Back to top" data-back-to-top hidden>
       <ArrowUp size={21} aria-hidden="true" focusable="false" />
     </button>
-    <SearchPalette />
+    <SearchPalette quickTopics={quickTopics} />
   </body>
 </html>
 

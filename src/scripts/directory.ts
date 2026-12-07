@@ -46,7 +46,8 @@ const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].m
   const description = element.dataset.description ?? '';
   const tags = element.dataset.tags?.split(' ') ?? [];
   const link = element.querySelector<HTMLAnchorElement>('a')!;
-  return { element, link, title, category: element.dataset.category ?? '', tags, text: normalize([title, description, ...tags].join(' ')) };
+  const preview = element.querySelector<HTMLImageElement>('.resource-preview img')?.getAttribute('src') ?? undefined;
+  return { element, link, title, preview, category: element.dataset.category ?? '', tags, text: normalize([title, description, ...tags].join(' ')) };
 });
 
 const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option]')];
@@ -265,6 +266,7 @@ setupSearchPalette({
       name: card.title,
       category: categoryName(card.category),
       href: card.link.href,
+      preview: card.preview,
     }));
   },
   apply(query) {
