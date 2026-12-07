@@ -4,6 +4,7 @@ const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
 const search = form.querySelector<HTMLInputElement>('#resource-search')!;
 const active = form.querySelector<HTMLElement>('[data-active-filters]')!;
 const toggleFilters = form.querySelector<HTMLButtonElement>('[data-toggle-filters]')!;
+const quickTopics = form.querySelectorAll<HTMLButtonElement>('[data-quick-topic]');
 const filterOptions = form.querySelector<HTMLElement>('[data-filter-options]')!;
 const tagPicker = form.querySelector<HTMLDetailsElement>('[data-tag-picker]')!;
 const tagSummary = tagPicker.querySelector<HTMLElement>('summary')!;
@@ -86,6 +87,7 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   const hasFilters = Boolean(category || tag);
   active.hidden = !hasFilters;
   tagSummaryText.textContent = tag ? `Tag: ${tag}` : 'Tags';
+  for (const topic of quickTopics) topic.setAttribute('aria-pressed', String(topic.dataset.quickTopic === tag));
   empty.hidden = matches > 0;
   resultList.hidden = matches === 0;
   clearFilters.hidden = !hasFilters;
@@ -157,6 +159,14 @@ toggleFilters.addEventListener('click', () => {
   toggleFilters.setAttribute('aria-expanded', String(open));
   if (!open) tagPicker.open = false;
 });
+
+for (const topic of quickTopics) {
+  topic.addEventListener('click', () => {
+    const tag = topic.getAttribute('aria-pressed') === 'true' ? '' : topic.dataset.quickTopic!;
+    selectFacet('tag', tag);
+    updateDirectory('push');
+  });
+}
 
 for (const button of [clearFacet.category, clearFacet.tag, clearFilters, clearSearch]) {
   button.addEventListener('click', () => {

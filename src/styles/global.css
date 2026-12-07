@@ -77,7 +77,7 @@ body { background: var(--color-paper); color: var(--color-ink); }
   text-transform: uppercase;
 }
 
-.filter-choice:has(:checked) {
+.filter-choice:has(:checked), .filter-choice[aria-pressed="true"] {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-surface);

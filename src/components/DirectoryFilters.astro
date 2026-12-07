@@ -10,6 +10,11 @@ interface Props {
 }
 
 const { categories, tags } = Astro.props;
+const quickTopics = [
+  { tag: 'onboarding', label: 'Onboarding' },
+  { tag: 'animation', label: 'Animation' },
+  { tag: 'typography', label: 'Typography' },
+].filter(({ tag }) => tags.includes(tag));
 ---
 
 <!-- Search input and button patterns adapted from David UI's MIT-licensed HTML components. -->
@@ -20,10 +25,19 @@ const { categories, tags } = Astro.props;
     <input class="min-h-13 min-w-0 flex-1 outline-none placeholder:text-muted focus-visible:outline-none" id="resource-search" type="search" name="q" placeholder="Try onboarding, icons, or React" autocomplete="off" />
   </div>
 
-  <button class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-semibold md:hidden" type="button" data-toggle-filters aria-controls="filter-options" aria-expanded="false">
-    <Tuning2 size={18} weight="Filled" class="text-accent" aria-hidden="true" focusable="false" />
-    Filters
-  </button>
+  <div class="mt-3 flex flex-wrap items-center gap-1.5 md:hidden">
+    <button class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-semibold" type="button" data-toggle-filters aria-controls="filter-options" aria-expanded="false">
+      <Tuning2 size={18} weight="Filled" class="text-accent" aria-hidden="true" focusable="false" />
+      Filters
+    </button>
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Quick topics">
+      {quickTopics.map(({ tag, label }) => (
+        <button class="filter-choice min-h-11 cursor-pointer rounded-lg border border-line bg-surface px-2 text-sm font-medium hover:border-accent" type="button" data-quick-topic={tag} aria-pressed="false">
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
   <div class="filter-options mt-3 flex flex-wrap items-start gap-2" id="filter-options" data-filter-options>
     <fieldset class="flex min-w-0 flex-wrap gap-2">
       <legend class="sr-only">Category</legend>
