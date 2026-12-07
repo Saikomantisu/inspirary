@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/instrument-sans';
+import ArrowUp from 'reicon-astro/icons/ArrowUp.astro';
 import '../styles/global.css';
 import DirectoryFilters from '../components/DirectoryFilters.astro';
 import ResourceCard from '../components/ResourceCard.astro';
@@ -26,7 +27,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
   <body class="antialiased">
     <SiteHeader />
     <main class="shell pt-6 pb-14 sm:pt-9" id="main">
-      <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:mb-5 sm:text-4xl">Design gallery</h1>
+      <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:mb-5 sm:text-4xl" id="gallery-heading" tabindex="-1">Design gallery</h1>
       <DirectoryFilters categories={collections} tags={tags} />
       <section aria-labelledby="results-heading">
         <h2 class="sr-only" id="results-heading">Browse resources</h2>
@@ -58,6 +59,9 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
         </div>
       </section>
     </main>
+    <button class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 inline-grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-accent shadow-sm hover:bg-accent-soft" type="button" aria-label="Back to top" data-back-to-top hidden>
+      <ArrowUp size={21} aria-hidden="true" focusable="false" />
+    </button>
     <SearchPalette />
   </body>
 </html>

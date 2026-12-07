@@ -14,6 +14,8 @@ const tagSearch = tagPicker.querySelector<HTMLInputElement>('[data-tag-search]')
 const noTags = tagPicker.querySelector<HTMLElement>('[data-no-tags]')!;
 const resultList = document.querySelector<HTMLElement>('[data-results]')!;
 const resultGroups = resultList.querySelectorAll<HTMLElement>('[data-result-list]');
+const galleryHeading = document.querySelector<HTMLElement>('#gallery-heading')!;
+const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]')!;
 const count = document.querySelector<HTMLElement>('[data-result-count]')!;
 const status = document.querySelector<HTMLElement>('[data-result-status]')!;
 const empty = document.querySelector<HTMLElement>('[data-no-results]')!;
@@ -228,6 +230,19 @@ function rememberGalleryCard(card: HTMLElement, top = scrollY) {
   history.replaceState({ ...history.state, galleryReturn: { id: card.id, top } }, '');
 }
 
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+
+const scrollObserver = new IntersectionObserver(([entry]) => {
+  backToTop.hidden = entry.isIntersecting || entry.boundingClientRect.top >= 0;
+});
+scrollObserver.observe(form);
+backToTop.addEventListener('click', () => {
+  galleryHeading.focus({ preventScroll: true });
+  scrollToTop();
+});
+
 resultList.addEventListener('click', (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (!(event.target instanceof Element)) return;
@@ -256,7 +271,7 @@ setupSearchPalette({
     queryField.value = query.trim();
     updateDirectory('push');
     count.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollToTop();
   },
   openResult(href, query) {
     const card = cards.find(({ link }) => link.href === href);
