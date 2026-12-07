@@ -37,11 +37,13 @@ const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsTy
         {preview && <ResourcePreview name={resource.name} src={preview} eager detail />}
         <div class="min-w-0">
           <p class="mb-2 text-sm font-medium text-muted">{categoryName}</p>
-          <h1 class="text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">{resource.name}</h1>
-          <div class="description mt-3 text-base leading-relaxed text-muted wrap-anywhere" set:html={resource.descriptionHtml} />
-          <a class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-surface hover:underline hover:underline-offset-4" href={resource.url}>
-            Visit website <ArrowUpRightSquare size={18} weight="Filled" aria-hidden="true" focusable="false" />
-          </a>
+          <div class="flex flex-col items-start gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+            <h1 class="min-w-0 text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">{resource.name}</h1>
+            <a class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-surface hover:underline hover:underline-offset-4" href={resource.url}>
+              Visit website <ArrowUpRightSquare size={18} weight="Filled" aria-hidden="true" focusable="false" />
+            </a>
+          </div>
+          <div class="description mt-4 text-base leading-relaxed text-muted wrap-anywhere" set:html={resource.descriptionHtml} />
           <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Tags">
             {resource.tags.map((tag) => (
               <li>
