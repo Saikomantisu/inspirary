@@ -77,26 +77,6 @@ body { background: var(--color-paper); color: var(--color-ink); }
   text-transform: uppercase;
 }
 
-.search-icon {
-  position: relative;
-  flex: none;
-  width: .9rem;
-  height: .9rem;
-  margin-right: .16rem;
-  border: 1.5px solid var(--color-muted);
-  border-radius: 50%;
-}
-
-.search-icon::after {
-  content: '';
-  position: absolute;
-  right: -.32rem;
-  bottom: -.16rem;
-  width: .42rem;
-  border-bottom: 1.5px solid var(--color-muted);
-  transform: rotate(45deg);
-}
-
 .filter-choice:has(:checked) {
   border-color: var(--color-accent);
   background: var(--color-accent);
@@ -106,8 +86,12 @@ body { background: var(--color-paper); color: var(--color-ink); }
 
 .filter-choice:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .tag-summary::-webkit-details-marker { display: none; }
+details[open] .tag-chevron { transform: rotate(180deg); }
 
 .active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
   min-height: 2.75rem;
   border-radius: .5rem;
   background: var(--color-accent-soft);

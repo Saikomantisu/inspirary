@@ -79,7 +79,7 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   for (const [facet, value, label] of [['category', category, categoryLabel], ['tag', tag, tag]] as const) {
     const button = clearFacet[facet];
     button.hidden = !value;
-    button.textContent = `${label} ×`;
+    button.querySelector<HTMLElement>('[data-filter-label]')!.textContent = label;
     button.setAttribute('aria-label', `Remove ${facet}: ${label}`);
   }
 
