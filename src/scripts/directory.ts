@@ -12,6 +12,7 @@ const tagSummaryText = tagSummary.querySelector<HTMLElement>('[data-tag-summary]
 const tagSearch = tagPicker.querySelector<HTMLInputElement>('[data-tag-search]')!;
 const noTags = tagPicker.querySelector<HTMLElement>('[data-no-tags]')!;
 const resultList = document.querySelector<HTMLElement>('[data-results]')!;
+const resultGroups = resultList.querySelectorAll<HTMLElement>('[data-result-list]');
 const count = document.querySelector<HTMLElement>('[data-result-count]')!;
 const status = document.querySelector<HTMLElement>('[data-result-status]')!;
 const empty = document.querySelector<HTMLElement>('[data-no-results]')!;
@@ -76,6 +77,7 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
     card.element.hidden = !visible;
     if (visible) matches += 1;
   }
+  for (const group of resultGroups) group.hidden = !group.querySelector('[data-resource]:not([hidden])');
 
   for (const [facet, value, label] of [['category', category, categoryLabel], ['tag', tag, tag]] as const) {
     const button = clearFacet[facet];

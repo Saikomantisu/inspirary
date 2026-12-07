@@ -8,8 +8,9 @@ import { collections } from '../lib/collections';
 import { getResourcePreview } from '../lib/resource-previews';
 
 const resources = collections.flatMap((category) => category.resources
-  .map((resource) => ({ resource, category, preview: getResourcePreview(category.id, resource.slug) }))
-  .sort((first, second) => Number(Boolean(second.preview)) - Number(Boolean(first.preview))));
+  .map((resource) => ({ resource, category, preview: getResourcePreview(category.id, resource.slug) })));
+const screenshotResources = resources.filter(({ preview }) => preview);
+const textResources = resources.filter(({ preview }) => !preview);
 const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].sort();
 ---
 
@@ -38,11 +39,22 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
             <button class="active-filter" type="button" data-clear="query" hidden>Clear search</button>
           </div>
         </div>
-        <ul class="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-7 lg:grid-cols-3" data-results>
-          {resources.map(({ resource, category, preview }, index) => (
-            <ResourceCard {...resource} category={category} preview={preview} eager={index < 6} />
-          ))}
-        </ul>
+        <div class="space-y-6" data-results>
+          {screenshotResources.length > 0 && (
+            <ul class="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-7 lg:grid-cols-3" aria-label="Resources with screenshots" data-result-list>
+              {screenshotResources.map(({ resource, category, preview }, index) => (
+                <ResourceCard {...resource} category={category} preview={preview} eager={index < 6} />
+              ))}
+            </ul>
+          )}
+          {textResources.length > 0 && (
+            <ul class="divide-y divide-line rounded-xl border border-line bg-surface py-1" aria-label="Resources without screenshots" data-result-list>
+              {textResources.map(({ resource, category }) => (
+                <ResourceCard {...resource} category={category} />
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
     </main>
   </body>

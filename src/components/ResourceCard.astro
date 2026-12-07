@@ -1,9 +1,11 @@
 ---
+import ChevronRight from 'reicon-astro/icons/ChevronRight.astro';
 import ResourcePreview from './ResourcePreview.astro';
 
 interface Props {
   name: string;
   slug: string;
+  url: string;
   descriptionText: string;
   tags: string[];
   category: { id: string; name: string };
@@ -11,14 +13,24 @@ interface Props {
   eager?: boolean;
 }
 
-const { name, slug, descriptionText, tags, category, preview, eager } = Astro.props;
+const { name, slug, url, descriptionText, tags, category, preview, eager } = Astro.props;
 const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
 const cardId = `resource-${category.id}-${slug}`;
 ---
 
-<li id={cardId} class="resource-card min-w-0" data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
-  <a class="group resource-link block rounded-xl" href={href}>
-    <ResourcePreview name={name} src={preview} eager={eager} />
-    <h3 class="mt-2 text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent sm:mt-3 sm:text-lg" data-name>{name}</h3>
-  </a>
+<li id={cardId} class:list={['min-w-0', { 'resource-card': preview }]} data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
+  {preview ? (
+    <a class="group resource-link block rounded-xl" href={href}>
+      <ResourcePreview name={name} src={preview} eager={eager} />
+      <h3 class="mt-2 text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent sm:mt-3 sm:text-lg" data-name>{name}</h3>
+    </a>
+  ) : (
+    <a class="resource-link group flex min-h-14 items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent-soft sm:px-4" href={href} aria-labelledby={`${cardId}-name`} aria-describedby={`${cardId}-domain`}>
+      <div class="min-w-0">
+        <h3 class="font-semibold wrap-anywhere group-hover:text-accent" id={`${cardId}-name`} data-name>{name}</h3>
+        <p class="text-sm text-muted wrap-anywhere" id={`${cardId}-domain`}>{new URL(url).hostname.replace(/^www\./, '')}</p>
+      </div>
+      <ChevronRight size={18} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
+    </a>
+  )}
 </li>

@@ -22,7 +22,7 @@ A short description of the resource.
 
 Prefer curated, useful resources over long lists of unexplained links. If access requires an account or payment, mention any limits you have verified without including prices that can quickly become outdated.
 
-A gallery screenshot is optional. To add one, save a WebP screenshot of the public site under `src/assets/previews/<category>/<resource>.webp`. Use the collection filename without `.md` for the category. Use the slug from the resource's gallery detail URL for the filename, such as `components-and-patterns/canvas-ui.webp`. An 880-pixel-wide desktop capture works well. Entries without a screenshot still appear with an initials tile.
+A gallery screenshot is optional. To add one, save a WebP screenshot of the public site under `src/assets/previews/<category>/<resource>.webp`. Use the collection filename without `.md` for the category. Use the slug from the resource's gallery detail URL for the filename, such as `components-and-patterns/canvas-ui.webp`. An 880-pixel-wide desktop capture works well. Entries without a screenshot appear in compact rows below the gallery.
 
 ## Categories and tags
 
