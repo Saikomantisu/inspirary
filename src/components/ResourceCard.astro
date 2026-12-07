@@ -13,9 +13,10 @@ interface Props {
 
 const { name, slug, descriptionText, tags, category, preview, eager } = Astro.props;
 const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
+const cardId = `resource-${category.id}-${slug}`;
 ---
 
-<li class="resource-card min-w-0" data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
+<li id={cardId} class="resource-card min-w-0" data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
   <a class="group resource-link block rounded-xl" href={href}>
     <ResourcePreview name={name} src={preview} eager={eager} />
     <h3 class="mt-2 text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent sm:mt-3 sm:text-lg" data-name>{name}</h3>

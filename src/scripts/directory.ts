@@ -169,6 +169,27 @@ for (const button of [clearFacet.category, clearFacet.tag, clearFilters, clearSe
   });
 }
 
+resultList.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!(event.target instanceof Element)) return;
+  const card = event.target.closest('[data-resource] > a')?.parentElement;
+  if (!card) return;
+  history.replaceState({ ...history.state, galleryReturn: { id: card.id, top: scrollY } }, '');
+});
+
+window.addEventListener('pageshow', () => {
+  const saved = history.state?.galleryReturn;
+  if (!saved) return;
+  const card = document.getElementById(saved.id);
+  const link = card?.querySelector<HTMLAnchorElement>('a');
+  history.replaceState({ ...history.state, galleryReturn: null }, '');
+  if (!link || card?.hidden) return;
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: saved.top, behavior: 'instant' });
+    link.focus({ preventScroll: true });
+  });
+});
+
 window.addEventListener('popstate', restoreLocation);
 reducedMotion.addEventListener('change', () => animation?.cancel());
 restoreLocation();
