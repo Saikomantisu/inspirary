@@ -53,19 +53,6 @@ body:has(.search-palette[open]) { overflow: hidden; }
 
 .shell { width: min(77rem, 100% - clamp(2rem, 8vw, 7rem)); margin-inline: auto; }
 
-.mark {
-  display: inline-grid;
-  grid-template-columns: repeat(2, .35rem);
-  gap: .14rem;
-  padding: .32rem;
-  border-radius: .38rem;
-  background: var(--color-accent);
-  color: var(--color-surface);
-}
-
-.mark i { aspect-ratio: 1; border: 1px solid currentColor; border-radius: .08rem; }
-.mark i:nth-child(2) { background: currentColor; }
-
 .resource-link:visited, .description a:visited { color: #63456e; }
 
 .description a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .16em; }
