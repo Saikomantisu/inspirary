@@ -19,3 +19,9 @@ Each resource includes a short description and tags. Resources have one primary 
 ## Contributing
 
 Found a useful resource or a broken link? See the [contribution guide](CONTRIBUTING.md).
+
+## Run the website locally
+
+With Node.js 24, run `npm ci` and `npm run dev`, then open `/inspirary/` at the local address Astro prints. Use `npm run check`, `npm test`, and `npm run build` to run the same checks as CI. The build reads directly from `collections/` and reports invalid entries and duplicate resource URLs.
+
+Pull requests to `master` run the checks. After a successful build on `master`, the workflow publishes to GitHub Pages. For the first deployment, set **Settings → Pages → Source** to **GitHub Actions**.
