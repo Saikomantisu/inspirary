@@ -1,30 +1,18 @@
 ---
 import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
-import Search3 from 'reicon-astro/icons/Search3.astro';
 
-interface Props { showSearch?: boolean }
-const { showSearch = false } = Astro.props;
 const repository = 'https://github.com/Saikomantisu/inspirary';
 ---
 
-<a class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-surface focus:p-3" href="#main">Skip to content</a>
-<header class:list={['border-b border-line bg-paper', { 'sticky top-0 z-20': showSearch }]}>
-  <div class="shell flex min-h-16 items-center justify-between gap-2 sm:gap-4">
+<a class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3" href="#main">Skip to content</a>
+<header class="border-b border-line">
+  <div class="shell flex min-h-16 items-center justify-between gap-4">
     <a href={import.meta.env.BASE_URL} class="inline-flex min-h-11 items-center gap-2.5 rounded-sm text-lg font-semibold tracking-tight">
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       Inspirary
     </a>
-    <div class="flex shrink-0 items-center gap-2 sm:gap-4">
-      {showSearch && (
-        <button class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-semibold hover:border-accent sm:gap-2 sm:px-3" type="button" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
-          <Search3 size={18} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
-          Search
-          <kbd class="ml-2 hidden rounded bg-paper px-1.5 py-0.5 font-sans text-xs text-muted sm:block" data-search-shortcut aria-hidden="true">Ctrl K</kbd>
-        </button>
-      )}
-      <a class="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={`${repository}/blob/master/CONTRIBUTING.md`}>
-        Contribute <ArrowUpRightSquare size={16} aria-hidden="true" focusable="false" />
-      </a>
-    </div>
+    <a class="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={`${repository}/blob/master/CONTRIBUTING.md`}>
+      Contribute <ArrowUpRightSquare size={16} aria-hidden="true" focusable="false" />
+    </a>
   </div>
 </header>

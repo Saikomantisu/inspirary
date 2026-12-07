@@ -24,7 +24,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
     <title>Inspirary · UI and UX references</title>
   </head>
   <body class="antialiased">
-    <SiteHeader showSearch />
+    <SiteHeader />
     <main class="shell pt-6 pb-14 sm:pt-9" id="main">
       <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:mb-5 sm:text-4xl">Design gallery</h1>
       <DirectoryFilters categories={collections} tags={tags} />

@@ -13,7 +13,7 @@ export function setupSearchPalette(options: {
   const trigger = document.querySelector<HTMLButtonElement>('[data-open-search]')!;
   const palette = document.querySelector<HTMLDialogElement>('[data-search-palette]')!;
   const form = palette.querySelector<HTMLFormElement>('[data-palette-form]')!;
-  const input = palette.querySelector<HTMLInputElement>('#resource-search')!;
+  const input = palette.querySelector<HTMLInputElement>('#palette-search')!;
   const results = palette.querySelector<HTMLUListElement>('[data-palette-results]')!;
   const row = palette.querySelector<HTMLTemplateElement>('[data-palette-row]')!;
   const status = palette.querySelector<HTMLElement>('[data-palette-status]')!;

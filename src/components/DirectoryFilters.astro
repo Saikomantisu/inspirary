@@ -1,6 +1,8 @@
 ---
 import ChevronDown from 'reicon-astro/icons/ChevronDown.astro';
 import CloseCircle from 'reicon-astro/icons/CloseCircle.astro';
+import Keyboard from 'reicon-astro/icons/Keyboard.astro';
+import Search3 from 'reicon-astro/icons/Search3.astro';
 import Tuning2 from 'reicon-astro/icons/Tuning2.astro';
 
 interface Props {
@@ -16,9 +18,17 @@ const quickTopics = [
 ].filter(({ tag }) => tags.includes(tag));
 ---
 
-<!-- Button patterns adapted from David UI's MIT-licensed HTML components. -->
-<form class="mb-5" data-filters aria-label="Resource filters" hidden>
-  <input type="hidden" name="q" data-directory-query />
+<!-- Search input and button patterns adapted from David UI's MIT-licensed HTML components. -->
+<form class="mb-6" data-filters role="search" aria-label="Resource directory" hidden>
+  <label class="mb-2 block text-sm font-semibold" for="resource-search">Search resources</label>
+  <div class="flex max-w-[46rem] items-center gap-3 rounded-xl border border-line bg-surface pr-1.5 pl-4 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent">
+    <Search3 size={20} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
+    <input class="min-h-13 min-w-0 flex-1 outline-none placeholder:text-muted focus-visible:outline-none" id="resource-search" type="search" name="q" placeholder="Try onboarding, icons, or React" autocomplete="off" />
+    <button class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-accent hover:bg-accent-soft" type="button" aria-label="Open command search" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
+      <Keyboard size={19} aria-hidden="true" focusable="false" />
+      <kbd class="hidden rounded border border-line bg-paper px-1.5 py-0.5 font-sans text-xs text-muted sm:block" data-search-shortcut aria-hidden="true">Ctrl K</kbd>
+    </button>
+  </div>
 
   <div class="mt-3 flex flex-wrap items-center gap-1.5 md:hidden">
     <button class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-semibold" type="button" data-toggle-filters aria-controls="filter-options" aria-expanded="false">
@@ -68,7 +78,7 @@ const quickTopics = [
   </div>
 
   <div class="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters" data-active-filters hidden>
-    {['query', 'category', 'tag'].map((facet) => (
+    {['category', 'tag'].map((facet) => (
       <button class="active-filter max-w-full" type="button" data-clear={facet} hidden>
         <span class="truncate" data-filter-label></span>
         <CloseCircle size={17} weight="Filled" class="shrink-0" aria-hidden="true" focusable="false" />

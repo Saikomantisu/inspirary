@@ -2,8 +2,7 @@ import { animate } from 'motion/mini';
 import { setupSearchPalette } from './search-palette';
 
 const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
-const queryField = form.querySelector<HTMLInputElement>('[data-directory-query]')!;
-const searchTrigger = document.querySelector<HTMLButtonElement>('[data-open-search]')!;
+const queryField = form.querySelector<HTMLInputElement>('#resource-search')!;
 const active = form.querySelector<HTMLElement>('[data-active-filters]')!;
 const toggleFilters = form.querySelector<HTMLButtonElement>('[data-toggle-filters]')!;
 const quickTopics = form.querySelectorAll<HTMLButtonElement>('[data-quick-topic]');
@@ -21,7 +20,6 @@ const empty = document.querySelector<HTMLElement>('[data-no-results]')!;
 const emptyDescription = empty.querySelector<HTMLElement>('[data-empty-description]')!;
 const clearFilters = empty.querySelector<HTMLButtonElement>('[data-clear="filters"]')!;
 const clearSearch = empty.querySelector<HTMLButtonElement>('[data-clear="query"]')!;
-const clearQueryChip = active.querySelector<HTMLButtonElement>('[data-clear="query"]')!;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 type Facet = 'category' | 'tag';
@@ -94,12 +92,8 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
     button.querySelector<HTMLElement>('[data-filter-label]')!.textContent = label;
     button.setAttribute('aria-label', `Remove ${facet}: ${label}`);
   }
-  clearQueryChip.hidden = !query;
-  clearQueryChip.querySelector('[data-filter-label]')!.textContent = `Search: ${query}`;
-  clearQueryChip.setAttribute('aria-label', `Clear search: ${query}`);
-
   const hasFilters = Boolean(category || tag);
-  active.hidden = !(hasFilters || query);
+  active.hidden = !hasFilters;
   tagSummaryText.textContent = tag ? `Tag: ${tag}` : 'Tags';
   for (const topic of quickTopics) topic.setAttribute('aria-pressed', String(topic.dataset.quickTopic === tag));
   empty.hidden = matches > 0;
@@ -139,6 +133,7 @@ function filterTags() {
 }
 
 form.addEventListener('submit', (event) => event.preventDefault());
+queryField.addEventListener('input', () => updateDirectory('replace'));
 tagSearch.addEventListener('input', filterTags);
 form.addEventListener('change', (event) => {
   const control = event.target;
@@ -181,13 +176,13 @@ for (const topic of quickTopics) {
   });
 }
 
-for (const button of [clearFacet.category, clearFacet.tag, clearFilters, clearSearch, clearQueryChip]) {
+for (const button of [clearFacet.category, clearFacet.tag, clearFilters, clearSearch]) {
   button.addEventListener('click', () => {
     const action = button.dataset.clear;
     if (action === 'query') queryField.value = '';
     if (action === 'filters' || action === 'category') selectFacet('category', '');
     if (action === 'filters' || action === 'tag') selectFacet('tag', '');
-    searchTrigger.focus({ preventScroll: true });
+    queryField.focus({ preventScroll: true });
     updateDirectory(action === 'query' ? 'replace' : 'push');
   });
 }
