@@ -1,7 +1,6 @@
 ---
 import ChevronDown from 'reicon-astro/icons/ChevronDown.astro';
 import CloseCircle from 'reicon-astro/icons/CloseCircle.astro';
-import Keyboard from 'reicon-astro/icons/Keyboard.astro';
 import Search3 from 'reicon-astro/icons/Search3.astro';
 import Tuning2 from 'reicon-astro/icons/Tuning2.astro';
 
@@ -24,9 +23,9 @@ const quickTopics = [
   <div class="flex max-w-[46rem] items-center gap-3 rounded-xl border border-line bg-surface pr-1.5 pl-4 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent">
     <Search3 size={20} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
     <input class="min-h-13 min-w-0 flex-1 outline-none placeholder:text-muted focus-visible:outline-none" id="resource-search" type="search" name="q" placeholder="Try onboarding, icons, or React" autocomplete="off" />
-    <button class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-accent hover:bg-accent-soft" type="button" aria-label="Open command search" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
-      <Keyboard size={19} aria-hidden="true" focusable="false" />
-      <kbd class="hidden rounded border border-line bg-paper px-1.5 py-0.5 font-sans text-xs text-muted sm:block" data-search-shortcut aria-hidden="true">Ctrl K</kbd>
+    <button class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 text-muted hover:bg-accent-soft hover:text-accent" type="button" aria-label="Open command search" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
+      <kbd class="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line bg-paper px-1.5 font-sans text-xs font-semibold" data-search-modifier aria-hidden="true">Ctrl</kbd>
+      <kbd class="inline-grid size-6 place-items-center rounded-md border border-line bg-paper font-sans text-xs font-semibold" aria-hidden="true">K</kbd>
     </button>
   </div>
 

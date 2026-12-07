@@ -52,7 +52,7 @@ export function setupSearchPalette(options: {
     input.select();
   }
 
-  trigger.querySelector('[data-search-shortcut]')!.textContent = /Macintosh|iPad|iPhone/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
+  trigger.querySelector('[data-search-modifier]')!.textContent = /Macintosh|iPad|iPhone/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
   trigger.hidden = false;
   trigger.addEventListener('click', open);
   palette.querySelector('[data-close-search]')!.addEventListener('click', () => palette.close());
