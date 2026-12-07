@@ -1,0 +1,30 @@
+---
+import { collections } from '../lib/collections';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inspirary</title>
+  </head>
+  <body>
+    <main>
+      <h1>Inspirary</h1>
+      {collections.map((collection) => (
+        <section>
+          <h2>{collection.name}</h2>
+          <ul>
+            {collection.resources.map((resource) => (
+              <li>
+                <a href={resource.url}>{resource.name}</a>
+                <div set:html={resource.descriptionHtml} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>
