@@ -50,6 +50,9 @@ const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].m
 const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option]')];
 let announceTimer: number | undefined;
 let animation: ReturnType<typeof animate> | undefined;
+let filterReveal: ReturnType<typeof animate> | undefined;
+const pressAnimations = new Map<HTMLElement, ReturnType<typeof animate>>();
+const feedbackEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 function selectFacet(facet: Facet, value: string) {
   (controls[facet].get(value) ?? controls[facet].get('')!).checked = true;
@@ -165,8 +168,42 @@ document.addEventListener('click', (event) => {
 toggleFilters.addEventListener('click', () => {
   const open = filterOptions.toggleAttribute('data-open');
   toggleFilters.setAttribute('aria-expanded', String(open));
+  filterReveal?.cancel();
   if (!open) tagPicker.open = false;
+  else if (!reducedMotion.matches) {
+    filterReveal = animate(filterOptions, {
+      opacity: [0.86, 1],
+      transform: ['translateY(-4px)', 'translateY(0)'],
+    }, { duration: 0.16, ease: feedbackEase });
+  }
 });
+
+function animatePress(control: HTMLElement, pressed: boolean) {
+  if (reducedMotion.matches) return;
+  const currentTransform = getComputedStyle(control).transform;
+  pressAnimations.get(control)?.cancel();
+  const feedback = animate(control, {
+    transform: [currentTransform, pressed ? 'scale(0.96)' : 'scale(1)'],
+  }, { duration: pressed ? 0.1 : 0.14, ease: feedbackEase });
+  pressAnimations.set(control, feedback);
+  if (!pressed) void feedback.then(() => {
+    if (pressAnimations.get(control) === feedback) {
+      feedback.cancel();
+      pressAnimations.delete(control);
+    }
+  });
+}
+
+for (const control of [toggleFilters, ...quickTopics]) {
+  control.addEventListener('pointerdown', (event) => {
+    if (event.isPrimary && event.button === 0) animatePress(control, true);
+  });
+  for (const event of ['pointerup', 'pointerleave', 'pointercancel']) {
+    control.addEventListener(event, () => {
+      if (pressAnimations.has(control)) animatePress(control, false);
+    });
+  }
+}
 
 for (const topic of quickTopics) {
   topic.addEventListener('click', () => {
@@ -245,6 +282,11 @@ window.addEventListener('pageshow', () => {
 });
 
 window.addEventListener('popstate', restoreLocation);
-reducedMotion.addEventListener('change', () => animation?.cancel());
+reducedMotion.addEventListener('change', () => {
+  animation?.cancel();
+  filterReveal?.cancel();
+  for (const press of pressAnimations.values()) press.cancel();
+  pressAnimations.clear();
+});
 restoreLocation();
 form.hidden = false;
