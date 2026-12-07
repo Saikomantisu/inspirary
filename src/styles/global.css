@@ -21,6 +21,21 @@ body { background: var(--color-paper); color: var(--color-ink); }
 
 [hidden] { display: none !important; }
 
+.search-palette {
+  inset: min(12vh, 6rem) 0 auto;
+  width: min(100% - 2rem, 36rem);
+  margin-inline: auto;
+  max-block-size: calc(100dvh - 2rem);
+}
+
+.search-palette::backdrop { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.search-palette-results { max-block-size: min(42dvh, 21rem); }
+body:has(.search-palette[open]) { overflow: hidden; }
+
+@media (width < 40rem) {
+  .search-palette { inset-block-start: max(.75rem, env(safe-area-inset-top)); }
+}
+
 .shell { width: min(77rem, 100% - clamp(2rem, 8vw, 7rem)); margin-inline: auto; }
 
 .mark {

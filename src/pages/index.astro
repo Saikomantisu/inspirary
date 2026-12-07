@@ -3,6 +3,7 @@ import '@fontsource-variable/instrument-sans';
 import '../styles/global.css';
 import DirectoryFilters from '../components/DirectoryFilters.astro';
 import ResourceCard from '../components/ResourceCard.astro';
+import SearchPalette from '../components/SearchPalette.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { collections } from '../lib/collections';
 import { getResourcePreview } from '../lib/resource-previews';
@@ -23,13 +24,13 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
     <title>Inspirary · UI and UX references</title>
   </head>
   <body class="antialiased">
-    <SiteHeader />
+    <SiteHeader showSearch />
     <main class="shell pt-6 pb-14 sm:pt-9" id="main">
       <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:mb-5 sm:text-4xl">Design gallery</h1>
       <DirectoryFilters categories={collections} tags={tags} />
       <section aria-labelledby="results-heading">
         <h2 class="sr-only" id="results-heading">Browse resources</h2>
-        <p class="mb-3 text-sm tabular-nums text-muted sm:mb-4" data-result-count>{resources.length} resources</p>
+        <p class="mb-3 text-sm tabular-nums text-muted sm:mb-4" tabindex="-1" data-result-count>{resources.length} resources</p>
         <p class="sr-only" role="status" data-result-status></p>
         <div class="rounded-xl border border-line bg-surface p-6 sm:p-8" data-no-results hidden>
           <h3 class="text-lg font-semibold">No resources found</h3>
@@ -57,6 +58,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
         </div>
       </section>
     </main>
+    <SearchPalette />
   </body>
 </html>
 
