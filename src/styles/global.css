@@ -22,18 +22,22 @@ body { background: var(--color-paper); color: var(--color-ink); }
 [hidden] { display: none !important; }
 
 .search-palette {
-  inset: min(12vh, 6rem) 0 auto;
+  --palette-gap: min(9dvh, 5rem);
+  position: fixed;
+  inset: calc(var(--palette-viewport-top, 0px) + var(--palette-gap)) 0 auto;
   width: min(100% - 2rem, 36rem);
   margin-inline: auto;
-  max-block-size: calc(100dvh - 2rem);
+  max-block-size: calc(var(--palette-viewport-height, 100dvh) - var(--palette-gap) - 1rem);
+  overflow: hidden;
 }
 
 .search-palette::backdrop { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
-.search-palette-results { max-block-size: min(42dvh, 21rem); }
+.search-palette > form { max-block-size: inherit; }
+.search-palette-results { max-block-size: 21rem; }
 body:has(.search-palette[open]) { overflow: hidden; }
 
 @media (width < 40rem) {
-  .search-palette { inset-block-start: max(.75rem, env(safe-area-inset-top)); }
+  .search-palette { --palette-gap: max(.75rem, env(safe-area-inset-top)); }
 }
 
 .shell { width: min(77rem, 100% - clamp(2rem, 8vw, 7rem)); margin-inline: auto; }

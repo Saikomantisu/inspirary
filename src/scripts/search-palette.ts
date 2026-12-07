@@ -20,7 +20,14 @@ export function setupSearchPalette(options: {
   const empty = palette.querySelector<HTMLElement>('[data-palette-empty]')!;
   const apply = palette.querySelector<HTMLButtonElement>('[data-palette-apply]')!;
   const applyLabel = apply.querySelector<HTMLElement>('[data-palette-apply-label]')!;
+  const viewport = window.visualViewport;
   let announceTimer: number | undefined;
+
+  function fitVisibleViewport() {
+    if (!viewport || !palette.open) return;
+    palette.style.setProperty('--palette-viewport-height', `${viewport.height}px`);
+    palette.style.setProperty('--palette-viewport-top', `${viewport.offsetTop}px`);
+  }
 
   function renderResults() {
     const matches = options.find(input.value);
@@ -47,6 +54,7 @@ export function setupSearchPalette(options: {
       input.value = options.currentQuery();
       renderResults();
       palette.showModal();
+      fitVisibleViewport();
     }
     input.focus();
     input.select();
@@ -54,6 +62,8 @@ export function setupSearchPalette(options: {
 
   trigger.querySelector('[data-search-modifier]')!.textContent = /Macintosh|iPad|iPhone/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
   trigger.hidden = false;
+  viewport?.addEventListener('resize', fitVisibleViewport);
+  viewport?.addEventListener('scroll', fitVisibleViewport);
   trigger.addEventListener('click', open);
   palette.querySelector('[data-close-search]')!.addEventListener('click', () => palette.close());
   palette.addEventListener('click', (event) => {
