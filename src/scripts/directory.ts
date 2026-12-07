@@ -38,8 +38,8 @@ function normalize(text: string) {
 
 const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].map((element) => {
   const title = element.querySelector('[data-name]')?.textContent ?? '';
-  const description = element.querySelector('[data-description]')?.textContent ?? '';
-  const tags = [...element.querySelectorAll<HTMLElement>('[data-tag]')].map((tag) => tag.dataset.tag!);
+  const description = element.dataset.description ?? '';
+  const tags = element.dataset.tags?.split(' ') ?? [];
   return { element, category: element.dataset.category, tags, text: normalize([title, description, ...tags].join(' ')) };
 });
 

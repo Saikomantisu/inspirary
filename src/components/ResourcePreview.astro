@@ -1,0 +1,21 @@
+---
+interface Props {
+  name: string;
+  src?: string;
+  eager?: boolean;
+  detail?: boolean;
+}
+
+const { name, src, eager = false, detail = false } = Astro.props;
+const initials = name.split(/[\s.-]+/).filter(Boolean).slice(0, 2).map((word) => Array.from(word)[0]).join('');
+---
+
+<div class="resource-preview">
+  {src ? (
+    <img src={src} alt={detail ? `Screenshot of ${name}` : ''} width="880" height="582" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  ) : (
+    <div class="preview-placeholder" aria-hidden="true">
+      <span class="preview-placeholder-mark">{initials}</span>
+    </div>
+  )}
+</div>

@@ -4,8 +4,10 @@ const markdown = new MarkdownIt({ html: false });
 
 interface Resource {
   name: string;
+  slug: string;
   url: string;
   descriptionHtml: string;
+  descriptionText: string;
   tags: string[];
 }
 
@@ -20,6 +22,7 @@ export function parseCollection(file: string, source: string) {
     token.type === 'heading_open' && token.tag === 'h2' && token.level === 0 ? [index] : [],
   );
   if (starts.length === 0) throw new Error(`${file}: missing resource entries`);
+  const slugs = new Set<string>();
 
   const resources = starts.map((start, index): Resource => {
     const heading = tokens[start];
@@ -43,7 +46,14 @@ export function parseCollection(file: string, source: string) {
 
     const description = body.slice(0, tagsLine).join('\n').trim();
     if (!description) throw new Error(`${location}: add a resource description`);
-    return { name: title, url, descriptionHtml: markdown.render(description), tags: [...new Set(tags)] };
+    const slug = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || new URL(url).hostname;
+    if (slugs.has(slug)) throw new Error(`${location}: duplicate resource name for gallery route: ${title}`);
+    slugs.add(slug);
+    const descriptionText = markdown.parse(description, {}).flatMap((token) =>
+      (token.children ?? []).map((child) => child.content),
+    ).join(' ');
+    return { name: title, slug, url, descriptionHtml: markdown.render(description), descriptionText, tags: [...new Set(tags)] };
   });
 
   return { id: file.split('/').at(-1)!.replace(/\.md$/, ''), name, resources };

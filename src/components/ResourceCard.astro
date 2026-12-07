@@ -1,27 +1,23 @@
 ---
+import ResourcePreview from './ResourcePreview.astro';
+
 interface Props {
   name: string;
-  url: string;
-  descriptionHtml: string;
+  slug: string;
+  descriptionText: string;
   tags: string[];
   category: { id: string; name: string };
+  preview?: string;
+  eager?: boolean;
 }
 
-const { name, url, descriptionHtml, tags, category } = Astro.props;
+const { name, slug, descriptionText, tags, category, preview, eager } = Astro.props;
+const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
 ---
 
-<!-- Card and chip structure adapted from David UI's MIT-licensed HTML components. -->
-<li class="resource-card flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 sm:p-6" data-resource data-category={category.id}>
-  <p class="mb-2 text-sm font-medium text-muted">{category.name}</p>
-  <h3 class="text-xl leading-tight font-semibold tracking-tight">
-    <a class="resource-link inline-flex items-baseline gap-2 rounded-sm hover:text-accent hover:underline hover:underline-offset-4" href={url}>
-      <span data-name class="wrap-anywhere">{name}</span><span class="shrink-0 text-sm text-accent" aria-hidden="true">↗</span>
-    </a>
-  </h3>
-  <div class="description mt-3 mb-5 flex-1 text-base leading-relaxed text-muted wrap-anywhere" data-description set:html={descriptionHtml} />
-  <ul class="flex flex-wrap gap-1.5" aria-label={`Tags for ${name}`}>
-    {tags.map((tag) => (
-      <li class="rounded-md bg-paper px-2 py-1 text-sm leading-tight text-muted wrap-anywhere" data-tag={tag}>{tag}</li>
-    ))}
-  </ul>
+<li class="resource-card min-w-0" data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
+  <a class="group resource-link block rounded-xl" href={href}>
+    <ResourcePreview name={name} src={preview} eager={eager} />
+    <h3 class="mt-2 text-sm leading-snug font-semibold wrap-anywhere group-hover:text-accent sm:mt-3 sm:text-lg" data-name>{name}</h3>
+  </a>
 </li>

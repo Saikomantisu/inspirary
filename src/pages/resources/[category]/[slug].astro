@@ -1,0 +1,63 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import '@fontsource-variable/instrument-sans';
+import '../../../styles/global.css';
+import ResourcePreview from '../../../components/ResourcePreview.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import { collections } from '../../../lib/collections';
+import { getResourcePreview } from '../../../lib/resource-previews';
+
+export const getStaticPaths = (() => collections.flatMap(({ id, name, resources }) =>
+  resources.map((resource) => ({
+    params: { category: id, slug: resource.slug },
+    props: { resource, categoryName: name, preview: getResourcePreview(id, resource.slug) },
+  })),
+)) satisfies GetStaticPaths;
+
+const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={resource.descriptionText} />
+    <title>{resource.name} · Inspirary</title>
+  </head>
+  <body class="antialiased">
+    <SiteHeader />
+    <main class="shell pt-5 pb-14 sm:pt-8" id="main">
+      <a class="mb-3 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={import.meta.env.BASE_URL} data-back-to-gallery>
+        <span aria-hidden="true" class="mr-2">←</span> Back to gallery
+      </a>
+      <article class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-9">
+        {preview && <ResourcePreview name={resource.name} src={preview} eager detail />}
+        <div class="min-w-0">
+          <p class="mb-2 text-sm font-medium text-muted">{categoryName}</p>
+          <h1 class="text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">{resource.name}</h1>
+          <div class="description mt-3 text-base leading-relaxed text-muted wrap-anywhere" set:html={resource.descriptionHtml} />
+          <a class="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-surface hover:underline hover:underline-offset-4" href={resource.url}>
+            Visit website <span aria-hidden="true">↗</span>
+          </a>
+          <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Tags">
+            {resource.tags.map((tag) => (
+              <li>
+                <a class="inline-flex min-h-11 items-center rounded-md bg-accent-soft px-3 text-sm text-accent hover:underline" href={`${import.meta.env.BASE_URL}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>
+
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('[data-back-to-gallery]');
+  if (back && document.referrer) {
+    const referrer = new URL(document.referrer);
+    const gallery = new URL(back.href);
+    if (referrer.origin === gallery.origin && referrer.pathname === gallery.pathname) back.href = referrer.href;
+  }
+</script>
