@@ -38,7 +38,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
             <button class="active-filter" type="button" data-clear="query" hidden>Clear search</button>
           </div>
         </div>
-        <ul class="gallery-grid grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-7 lg:grid-cols-3" data-results>
+        <ul class="grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-7 lg:grid-cols-3" data-results>
           {resources.map(({ resource, category, preview }, index) => (
             <ResourceCard {...resource} category={category} preview={preview} eager={index < 6} />
           ))}

@@ -109,10 +109,6 @@ details[open] .tag-chevron { transform: rotate(180deg); }
   .filter-options:not([data-open]) { display: none; }
 }
 
-@media (width < 22rem) {
-  .gallery-grid { grid-template-columns: 1fr; }
-}
-
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .resource-card .resource-preview { transition: transform 160ms ease-out, border-color 160ms ease-out; }
   .resource-card:hover .resource-preview { transform: translateY(-2px); border-color: var(--color-accent); }
