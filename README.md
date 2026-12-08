@@ -24,14 +24,6 @@ Found a useful resource or a broken link? See the [contribution guide](CONTRIBUT
 
 The top of the gallery has 5 sponsor slots at $15 a month. Product owners apply through the [sponsor application form](https://github.com/Saikomantisu/inspirary/issues/new?template=sponsor-application.yml) and pay only after approval. Sponsoring never affects which resources are listed or where they appear. Details are on the site's Advertise page.
 
-To publish an approved sponsor, add their logo to `src/assets/sponsors/` and fill their slot in `src/data/sponsors.json`:
-
-```json
-{ "name": "Acme UI", "url": "https://acme.dev", "tagline": "Components for React", "logo": "acme.svg" }
-```
-
-Leave a slot as `null` to show it as open. The build checks each entry and fails on a missing logo, a non-https link, or a tagline over 50 characters.
-
 ## Run the website locally
 
 With Node.js 24, run `npm ci` and `npm run dev`, then open `/inspirary/` at the local address Astro prints. Use `npm run check`, `npm test`, and `npm run build` to run the same checks as CI. The build reads directly from `collections/` and reports invalid entries and duplicate resource URLs.
