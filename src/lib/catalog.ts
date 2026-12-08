@@ -2,6 +2,15 @@ import MarkdownIt from 'markdown-it';
 
 const markdown = new MarkdownIt({ html: false });
 
+markdown.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
+  const link = tokens[index];
+  if (/^(?:https?:)?\/\//i.test(link.attrGet('href') ?? '')) {
+    link.attrSet('target', '_blank');
+    link.attrSet('rel', 'noopener');
+  }
+  return renderer.renderToken(tokens, index, options);
+};
+
 interface Resource {
   name: string;
   slug: string;

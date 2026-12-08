@@ -38,7 +38,7 @@ An open-source library of animated React components for landing pages, including
 
 A React and Tailwind CSS library of shadcn components and marketing sections, including heroes, pricing, navigation, and text effects. Install components with the shadcn CLI. The open-source collection is free, and a paid Pro plan adds components and templates.
 
-- **Tags:** components, react, tailwind, shadcn, blocks, templates, open-source
+- **Tags:** components, react, tailwind, shadcn, blocks, templates, open-source, heroes, pricing, navigation
 
 ## [Pin UI](https://www.pinui.xyz/)
 
@@ -194,7 +194,7 @@ A free library of animated React components, including text animations, backgrou
 
 A collection of shadcn/ui blocks for sections such as heroes, auth, dashboards, headers, footers, and calls to action. Install blocks with the shadcn CLI. Some blocks are free, and full access is paid.
 
-- **Tags:** components, shadcn, react, blocks, dashboards
+- **Tags:** components, shadcn, react, blocks, dashboards, heroes
 
 ## [Kobra](https://kobra.systems/)
 
@@ -230,13 +230,13 @@ A community-made library of open-source UI elements built with CSS or Tailwind C
 
 A free collection of shadcn/ui and Tailwind CSS blocks to copy and paste, including heroes, navbars, pricing, testimonials, FAQs, logins, and footers. Blocks are responsive and come in light and dark themes.
 
-- **Tags:** components, shadcn, tailwind, blocks, free
+- **Tags:** components, shadcn, react, tailwind, blocks, free, heroes, pricing, navigation
 
 ## [Shadcn UI Blocks](https://www.shadcnui-blocks.com/)
 
 A collection of customized shadcn/ui page blocks and components, with sections such as heroes, pricing, logins, FAQs, and footers. Preview each block, then copy its code. The collection is free for personal and commercial projects.
 
-- **Tags:** components, shadcn, blocks, free
+- **Tags:** components, shadcn, react, tailwind, blocks, free, heroes, pricing
 
 ## [Shadcn Space](https://shadcnspace.com/)
 
@@ -258,9 +258,9 @@ A library of animated React components, blocks, and full-page templates built fo
 
 ## [Watermelon UI](https://ui.watermelon.sh/home)
 
-An open-source library of React components, animated interactions, dashboards, page sections, and templates. Each item has a live preview and documentation, and the full templates show how blocks fit together in realistic product pages.
+An open-source library of React and Tailwind CSS components with [pricing sections](https://registry.watermelon.sh/blocks/pricing), [FAQs](https://registry.watermelon.sh/blocks/faq), heroes, and other page blocks. Preview each block, copy its source, or install it with the shadcn CLI.
 
-- **Tags:** components, react, open-source, dashboards, templates
+- **Tags:** components, react, tailwind, shadcn, open-source, dashboards, templates, blocks, heroes, pricing, navigation
 
 ## [Wensity UI](https://ui.wensity.com/)
 

@@ -1,5 +1,6 @@
 ---
 import ChevronRight from 'reicon-astro/icons/ChevronRight.astro';
+import Window from 'reicon-astro/icons/Window.astro';
 import ResourcePreview from './ResourcePreview.astro';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   category: { id: string; name: string };
   preview?: string;
   eager?: boolean;
+  hidden?: boolean;
 }
 
 const { name, slug, url, descriptionText, tags, category, preview, eager } = Astro.props;
@@ -18,15 +20,21 @@ const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
 const cardId = `resource-${category.id}-${slug}`;
 ---
 
-<li id={cardId} class:list={['min-w-0', { 'resource-card': preview }]} data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
+<li id={cardId} class:list={['min-w-0', { 'resource-card': preview }]} hidden={Astro.props.hidden} data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
   {preview ? (
-    <a class="group resource-link block rounded-xl" href={href}>
+    <a class="group resource-link block rounded-xl border border-line bg-surface hover:border-accent" href={href}>
       <ResourcePreview name={name} src={preview} eager={eager} />
-      <h3 class="mt-2 text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent sm:mt-3 sm:text-lg" data-name>{name}</h3>
+      <div class="flex min-h-12 items-center justify-between gap-3 px-3 py-2 sm:px-4">
+        <h3 class="text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent" data-name>{name}</h3>
+        <ChevronRight size={16} class="shrink-0 text-muted group-hover:text-accent" aria-hidden="true" focusable="false" />
+      </div>
     </a>
   ) : (
     <a class="resource-link group flex min-h-14 items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent-soft sm:px-4" href={href} aria-labelledby={`${cardId}-name`} aria-describedby={`${cardId}-domain`}>
-      <div class="min-w-0">
+      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
+        <Window size={18} focusable="false" />
+      </span>
+      <div class="min-w-0 flex-1">
         <h3 class="font-semibold wrap-anywhere group-hover:text-accent" id={`${cardId}-name`} data-name>{name}</h3>
         <p class="text-sm text-muted wrap-anywhere" id={`${cardId}-domain`}>{new URL(url).hostname.replace(/^www\./, '')}</p>
       </div>
@@ -34,3 +42,11 @@ const cardId = `resource-${category.id}-${slug}`;
     </a>
   )}
 </li>
+
+<style>
+  .resource-card :global(.resource-preview) {
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: .7rem .7rem 0 0;
+  }
+</style>

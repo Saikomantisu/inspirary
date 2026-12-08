@@ -1,6 +1,6 @@
 # Inspirary
 
-A curated collection of design inspiration and resources for developers, from website and app galleries to component libraries, fonts, icons, and images.
+Inspirary is a directory of design references and tools for building websites and apps. Explore galleries of real websites and app flows, then find component libraries for your stack, plus fonts, icons, and images.
 
 _Previously named design-inspire._
 

@@ -19,7 +19,6 @@ const linkClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm 
         <img src={`${gallery}inspirary-logo.png`} alt="" width="28" height="28" class="shrink-0" />
         Inspirary
       </a>
-      <p class="mt-2 max-w-64 text-sm leading-relaxed text-muted">A curated collection of UI and UX references.</p>
     </div>
 
     <nav aria-labelledby="footer-collections">
@@ -120,7 +119,7 @@ const linkClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm 
     inset: 70% 0 calc(-1 * var(--folder-cover-extension));
     border-color: color-mix(in srgb, var(--color-accent) 66%, white);
     transform-origin: bottom;
-    background: linear-gradient(155deg, #9dc6b9, #5c9b8b);
+    background: var(--folder-cover-background);
     box-shadow: inset 0 1px rgb(255 255 255 / 44%), 0 .35rem .85rem rgb(0 93 87 / 15%);
   }
 </style>

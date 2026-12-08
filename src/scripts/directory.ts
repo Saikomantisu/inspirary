@@ -1,4 +1,5 @@
 import { animate } from 'motion/mini';
+import { findResources, indexResource, normalize } from '../lib/resource-search';
 import { setupSearchPalette } from './search-palette';
 
 const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
@@ -8,13 +9,16 @@ const toggleFilters = form.querySelector<HTMLButtonElement>('[data-toggle-filter
 const quickTopics = form.querySelectorAll<HTMLButtonElement>('[data-quick-topic]');
 const filterOptions = form.querySelector<HTMLElement>('[data-filter-options]')!;
 const tagPicker = form.querySelector<HTMLDetailsElement>('[data-tag-picker]')!;
+const tagPanel = tagPicker.querySelector<HTMLElement>('.tag-panel')!;
 const tagSummary = tagPicker.querySelector<HTMLElement>('summary')!;
 const tagSummaryText = tagSummary.querySelector<HTMLElement>('[data-tag-summary]')!;
 const tagSearch = tagPicker.querySelector<HTMLInputElement>('[data-tag-search]')!;
 const noTags = tagPicker.querySelector<HTMLElement>('[data-no-tags]')!;
 const resultList = document.querySelector<HTMLElement>('[data-results]')!;
+const dailyPick = document.querySelector<HTMLElement>('[data-daily-pick]');
+const pickLink = dailyPick?.querySelector<HTMLAnchorElement>('[data-pick-link]');
 const resultGroups = resultList.querySelectorAll<HTMLElement>('[data-result-list]');
-const galleryHeading = document.querySelector<HTMLElement>('#gallery-heading')!;
+const main = document.querySelector<HTMLElement>('#main')!;
 const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]')!;
 const count = document.querySelector<HTMLElement>('[data-result-count]')!;
 const status = document.querySelector<HTMLElement>('[data-result-status]')!;
@@ -37,17 +41,13 @@ const clearFacet = {
   tag: active.querySelector<HTMLButtonElement>('[data-clear="tag"]')!,
 };
 
-function normalize(text: string) {
-  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
-}
-
 const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].map((element) => {
   const title = element.querySelector('[data-name]')?.textContent ?? '';
   const description = element.dataset.description ?? '';
   const tags = element.dataset.tags?.split(' ') ?? [];
   const link = element.querySelector<HTMLAnchorElement>('a')!;
   const preview = element.querySelector<HTMLImageElement>('.resource-preview img')?.getAttribute('src') ?? undefined;
-  return { element, link, title, preview, category: element.dataset.category ?? '', tags, text: normalize([title, description, ...tags].join(' ')) };
+  return { element, link, title, preview, category: element.dataset.category ?? '', tags, search: indexResource(title, description, tags) };
 });
 
 const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option]')];
@@ -69,13 +69,6 @@ function restoreLocation() {
   updateDirectory();
 }
 
-function findCards(query: string, category: string, tag: string) {
-  const parts = normalize(query).split(/\s+/).filter(Boolean);
-  return cards.filter((card) => (!category || card.category === category)
-    && (!tag || card.tags.includes(tag))
-    && parts.every((part) => card.text.includes(part)));
-}
-
 function categoryName(category: string) {
   return controls.category.get(category)?.labels?.[0]?.textContent?.trim() ?? category;
 }
@@ -86,19 +79,25 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   const category = String(data.get('category') ?? '');
   const tag = String(data.get('tag') ?? '');
   const categoryLabel = categoryName(category);
-  const matchingCards = new Set(findCards(query, category, tag));
+  const matchingCards = new Set(findResources(cards, query, category, tag));
   const matches = matchingCards.size;
+  const hasFilters = Boolean(category || tag);
+  const featuredHref = query || hasFilters ? undefined : pickLink?.href;
 
-  for (const card of cards) card.element.hidden = !matchingCards.has(card);
-  for (const group of resultGroups) group.hidden = !group.querySelector('[data-resource]:not([hidden])');
-
+  for (const card of cards) card.element.hidden = !matchingCards.has(card) || card.link.href === featuredHref;
+  for (const group of resultGroups) {
+    const ordered = [...matchingCards].map(({ element }) => element).filter((element) => element.parentElement === group && !element.hidden);
+    group.hidden = ordered.length === 0 && !(featuredHref && dailyPick && group.contains(dailyPick));
+    const visible = [...group.children].filter((element) => element.matches('[data-resource]:not([hidden])'));
+    if (ordered.some((element, index) => element !== visible[index])) group.append(...ordered);
+  }
   for (const [facet, value, label] of [['category', category, categoryLabel], ['tag', tag, tag]] as const) {
     const button = clearFacet[facet];
     button.hidden = !value;
     button.querySelector<HTMLElement>('[data-filter-label]')!.textContent = label;
     button.setAttribute('aria-label', `Remove ${facet}: ${label}`);
   }
-  const hasFilters = Boolean(category || tag);
+  if (dailyPick) dailyPick.hidden = Boolean(query || hasFilters);
   active.hidden = !hasFilters;
   tagSummaryText.textContent = tag ? `Tag: ${tag}` : 'Tags';
   for (const topic of quickTopics) topic.setAttribute('aria-pressed', String(topic.dataset.quickTopic === tag));
@@ -151,8 +150,16 @@ form.addEventListener('change', (event) => {
   updateDirectory('push');
 });
 
+function positionTagPanel() {
+  if (tagPicker.open) tagPicker.toggleAttribute('data-align-start', tagPicker.getBoundingClientRect().right < tagPanel.offsetWidth);
+}
+
+window.addEventListener('resize', positionTagPanel);
 tagPicker.addEventListener('toggle', () => {
-  if (tagPicker.open) tagSearch.focus();
+  if (tagPicker.open) {
+    positionTagPanel();
+    tagSearch.focus();
+  }
   else {
     tagSearch.value = '';
     filterTags();
@@ -240,14 +247,14 @@ const scrollObserver = new IntersectionObserver(([entry]) => {
 });
 scrollObserver.observe(form);
 backToTop.addEventListener('click', () => {
-  galleryHeading.focus({ preventScroll: true });
+  main.focus({ preventScroll: true });
   scrollToTop();
 });
 
 resultList.addEventListener('click', (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (!(event.target instanceof Element)) return;
-  const card = event.target.closest('[data-resource] > a')?.parentElement;
+  const card = event.target.closest<HTMLElement>('[data-resource], [data-daily-pick]');
   if (!card) return;
   rememberGalleryCard(card);
 });
@@ -256,13 +263,7 @@ setupSearchPalette({
   currentQuery: () => queryField.value,
   find(query) {
     const data = new FormData(form);
-    const matches = findCards(query, String(data.get('category') ?? ''), String(data.get('tag') ?? ''));
-    const term = normalize(query);
-    const rank = (title: string) => {
-      const name = normalize(title);
-      return name === term ? 0 : name.startsWith(term) ? 1 : name.includes(term) ? 2 : 3;
-    };
-    return matches.sort((first, second) => rank(first.title) - rank(second.title)).map((card) => ({
+    return findResources(cards, query, String(data.get('category') ?? ''), String(data.get('tag') ?? '')).map((card) => ({
       name: card.title,
       category: categoryName(card.category),
       href: card.link.href,
@@ -280,8 +281,9 @@ setupSearchPalette({
     if (!card) return;
     queryField.value = query.trim();
     updateDirectory('push');
-    const top = card.element.getBoundingClientRect().top + scrollY - 80;
-    rememberGalleryCard(card.element, Math.max(0, top));
+    const target = card.element.hidden && dailyPick && !dailyPick.hidden && href === pickLink?.href ? dailyPick : card.element;
+    const top = target.getBoundingClientRect().top + scrollY - 80;
+    rememberGalleryCard(target, Math.max(0, top));
   },
 });
 
@@ -299,6 +301,7 @@ window.addEventListener('pageshow', () => {
 });
 
 window.addEventListener('popstate', restoreLocation);
+dailyPick?.addEventListener('pickchange', () => updateDirectory());
 reducedMotion.addEventListener('change', () => {
   animation?.cancel();
   filterReveal?.cancel();
@@ -306,4 +309,3 @@ reducedMotion.addEventListener('change', () => {
   pressAnimations.clear();
 });
 restoreLocation();
-form.hidden = false;

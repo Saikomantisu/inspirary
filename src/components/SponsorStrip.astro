@@ -1,6 +1,5 @@
 ---
 import Add from 'reicon-astro/icons/Add.astro';
-import ArrowRight from 'reicon-astro/icons/ArrowRight.astro';
 import { sponsors } from '../lib/sponsors';
 
 const sponsorPage = `${import.meta.env.BASE_URL}sponsor/`;
@@ -8,12 +7,7 @@ const cardClass = 'sponsor-card flex h-full min-h-[4.5rem] min-w-0 items-center 
 ---
 
 <section class="mb-6 sm:mb-8" aria-labelledby="sponsors-heading">
-  <div class="mb-2 flex items-center justify-between gap-3">
-    <h2 id="sponsors-heading" class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Sponsors</h2>
-    <a class="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={sponsorPage}>
-      Advertise <ArrowRight size={15} aria-hidden="true" focusable="false" />
-    </a>
-  </div>
+  <h2 id="sponsors-heading" class="mb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">Sponsors</h2>
   <ul class="sponsor-row">
     {sponsors.slots.map((sponsor, index) => (
       <li class="min-w-0">
@@ -31,8 +25,8 @@ const cardClass = 'sponsor-card flex h-full min-h-[4.5rem] min-w-0 items-center 
               <Add size={16} aria-hidden="true" focusable="false" />
             </span>
             <span class="min-w-0">
-              <span class="block truncate text-sm font-semibold">Your product here</span>
-              <span class="block truncate text-xs tabular-nums">${sponsors.pricePerMonth}/month</span>
+              <span class="block text-sm font-semibold">Your product here</span>
+              <span class="block text-xs tabular-nums">${sponsors.pricePerMonth}/month</span>
             </span>
           </a>
         )}
