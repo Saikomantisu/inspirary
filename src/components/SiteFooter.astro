@@ -1,0 +1,154 @@
+---
+import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
+import { collections } from '../lib/collections';
+
+const gallery = import.meta.env.BASE_URL;
+const repository = 'https://github.com/Saikomantisu/inspirary';
+const projectLinks = [
+  { label: 'GitHub', href: repository },
+  { label: 'Contribute', href: `${repository}/blob/master/CONTRIBUTING.md` },
+];
+const linkClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm text-muted hover:text-accent hover:underline hover:underline-offset-4';
+---
+
+<footer class="mt-auto border-t border-line bg-surface pt-8 sm:pt-12">
+  <div class="shell grid gap-x-8 gap-y-5 border-b border-line pb-7 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto]">
+    <div class="sm:col-span-2 lg:col-span-1">
+      <a href={gallery} class="inline-flex min-h-11 items-center gap-2.5 rounded-sm text-lg font-semibold tracking-tight">
+        <img src={`${gallery}inspirary-logo.png`} alt="" width="28" height="28" class="shrink-0" />
+        Inspirary
+      </a>
+      <p class="mt-2 max-w-64 text-sm leading-relaxed text-muted">A curated collection of UI and UX references.</p>
+    </div>
+
+    <nav aria-labelledby="footer-collections">
+      <h2 id="footer-collections" class="text-sm font-semibold">Collections</h2>
+      <ul class="mt-1 grid grid-cols-2 gap-x-3 sm:gap-x-6">
+        {collections.map(({ id, name }) => (
+          <li><a class={linkClass} href={`${gallery}?category=${encodeURIComponent(id)}`}>{name}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="footer-project">
+      <h2 id="footer-project" class="text-sm font-semibold">Project</h2>
+      <ul class="mt-1 flex flex-wrap gap-x-5 sm:block">
+        {projectLinks.map(({ label, href }) => (
+          <li>
+            <a class={linkClass} href={href}>
+              {label} <ArrowUpRightSquare size={15} aria-hidden="true" focusable="false" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="shell folder-wordmark" aria-hidden="true">
+    <div class="folder" data-footer-folder>
+      <div class="folder-back"></div>
+      <div class="folder-sheet" data-footer-sheet>
+        <p>Inspirary</p>
+      </div>
+      <div class="folder-cover" data-footer-cover></div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .folder-wordmark {
+    max-width: 57rem;
+    container-type: inline-size;
+    padding-block: clamp(1.75rem, 5vw, 4.5rem) clamp(3.75rem, 5vw, 4.5rem);
+  }
+
+  .folder {
+    position: relative;
+    height: clamp(9rem, 38cqi, 21rem);
+    margin-block-end: var(--folder-cover-extension);
+    perspective: 70rem;
+    --folder-cover-extension: clamp(.875rem, 3.5cqi, 2rem);
+    --folder-radius: clamp(.65rem, 2cqi, 1.35rem);
+  }
+
+  .folder-back,
+  .folder-sheet,
+  .folder-cover {
+    position: absolute;
+    border: 1px solid transparent;
+    border-radius: var(--folder-radius);
+  }
+
+  .folder-back {
+    inset: 28% 0 0;
+    border-start-start-radius: 0;
+    background: var(--color-accent);
+  }
+
+  .folder-back::before {
+    content: '';
+    position: absolute;
+    inset: -34% auto auto -1px;
+    width: 33%;
+    height: 45%;
+    border: 1px solid transparent;
+    border-radius: var(--folder-radius) var(--folder-radius) 0 0;
+    background: inherit;
+  }
+
+  .folder-sheet {
+    inset: 7% 6% 11%;
+    display: grid;
+    place-items: center;
+    padding-block-end: 7%;
+    rotate: -3deg;
+    border-color: var(--color-line);
+    background: var(--color-paper);
+    box-shadow: .3rem .35rem 0 var(--color-accent-soft), 0 .5rem 1.5rem rgb(0 93 87 / 14%);
+  }
+
+  .folder-sheet p {
+    color: var(--color-accent);
+    font-size: clamp(2.25rem, 20cqi, 10.25rem);
+    font-weight: 650;
+    letter-spacing: -.045em;
+    line-height: 1;
+  }
+
+  .folder-cover {
+    inset: 70% 0 calc(-1 * var(--folder-cover-extension));
+    border-color: color-mix(in srgb, var(--color-accent) 66%, white);
+    transform-origin: bottom;
+    background: linear-gradient(155deg, #9dc6b9, #5c9b8b);
+    box-shadow: inset 0 1px rgb(255 255 255 / 44%), 0 .35rem .85rem rgb(0 93 87 / 15%);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const folder = document.querySelector('[data-footer-folder]');
+  const sheet = folder?.querySelector('[data-footer-sheet]');
+  const cover = folder?.querySelector('[data-footer-cover]');
+
+  if (folder && sheet && cover) {
+    const motion = gsap.matchMedia();
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.set(sheet, { yPercent: 10 });
+      const reveal = gsap.timeline({ paused: true })
+        .to(sheet, { yPercent: 0, duration: .65, ease: 'power3.out' }, .06)
+        .to(cover, { rotationX: -26, duration: .23, ease: 'power2.out' }, 0)
+        .to(cover, { rotationX: 0, duration: .4, ease: 'power2.inOut' }, .31);
+
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) reveal.pause(0);
+          else if (entry.intersectionRatio >= .4) reveal.play();
+        }
+      }, { threshold: [0, .4] });
+      observer.observe(folder);
+
+      return () => observer.disconnect();
+    });
+  }
+</script>

@@ -5,6 +5,7 @@ import '../styles/global.css';
 import DirectoryFilters from '../components/DirectoryFilters.astro';
 import ResourceCard from '../components/ResourceCard.astro';
 import SearchPalette from '../components/SearchPalette.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { collections } from '../lib/collections';
 import { getResourcePreview } from '../lib/resource-previews';
@@ -30,7 +31,7 @@ const quickTopics = [
     <meta name="description" content="A curated collection of UI and UX references, from full websites and app interfaces to components, typography, icons, and images." />
     <title>Inspirary · UI and UX references</title>
   </head>
-  <body class="antialiased">
+  <body class="flex min-h-dvh flex-col antialiased">
     <SiteHeader />
     <main class="shell pt-6 pb-14 sm:pt-9" id="main">
       <h1 class="mb-4 text-3xl font-semibold tracking-tight sm:mb-5 sm:text-4xl" id="gallery-heading" tabindex="-1">Design gallery</h1>
@@ -65,6 +66,7 @@ const quickTopics = [
         </div>
       </section>
     </main>
+    <SiteFooter />
     <button class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 inline-grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-accent shadow-sm hover:bg-accent-soft" type="button" aria-label="Back to top" data-back-to-top hidden>
       <ArrowUp size={21} aria-hidden="true" focusable="false" />
     </button>

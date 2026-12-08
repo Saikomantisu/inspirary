@@ -5,6 +5,7 @@ import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
 import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
 import '../../../styles/global.css';
 import ResourcePreview from '../../../components/ResourcePreview.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import { collections } from '../../../lib/collections';
 import { getResourcePreview } from '../../../lib/resource-previews';
@@ -28,7 +29,7 @@ const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsTy
     <meta name="description" content={resource.descriptionText} />
     <title>{resource.name} · Inspirary</title>
   </head>
-  <body class="antialiased">
+  <body class="flex min-h-dvh flex-col antialiased">
     <SiteHeader />
     <main class="shell pt-5 pb-14 sm:pt-8" id="main">
       <a class="mb-3 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={import.meta.env.BASE_URL} data-back-to-gallery>
@@ -55,6 +56,7 @@ const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsTy
         </div>
       </article>
     </main>
+    <SiteFooter />
   </body>
 </html>
 
