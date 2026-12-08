@@ -1,0 +1,42 @@
+---
+import Add from 'reicon-astro/icons/Add.astro';
+import ArrowRight from 'reicon-astro/icons/ArrowRight.astro';
+import { sponsors } from '../lib/sponsors';
+
+const sponsorPage = `${import.meta.env.BASE_URL}sponsor/`;
+const cardClass = 'sponsor-card flex h-full min-h-[4.5rem] min-w-0 items-center gap-3 rounded-xl px-3 py-2.5';
+---
+
+<section class="mb-6 sm:mb-8" aria-labelledby="sponsors-heading">
+  <div class="mb-2 flex items-center justify-between gap-3">
+    <h2 id="sponsors-heading" class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Sponsors</h2>
+    <a class="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={sponsorPage}>
+      Advertise <ArrowRight size={15} aria-hidden="true" focusable="false" />
+    </a>
+  </div>
+  <ul class="sponsor-row">
+    {sponsors.slots.map((sponsor, index) => (
+      <li class="min-w-0">
+        {sponsor ? (
+          <a class:list={[cardClass, 'border border-line bg-surface hover:border-accent']} href={sponsor.href} rel="sponsored noopener" title={sponsor.tagline}>
+            <img class="size-9 shrink-0 rounded-lg bg-white object-contain p-0.5" src={sponsor.logo} alt="" width="36" height="36" loading="lazy" decoding="async" />
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-semibold">{sponsor.name}</span>
+              <span class="line-clamp-2 text-xs leading-snug text-muted">{sponsor.tagline}</span>
+            </span>
+          </a>
+        ) : (
+          <a class:list={[cardClass, 'group border border-dashed border-muted/40 text-muted hover:border-accent hover:text-accent']} href={sponsorPage} aria-label={`Sponsor slot ${index + 1} is open, $${sponsors.pricePerMonth} a month`}>
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-dashed border-current">
+              <Add size={16} aria-hidden="true" focusable="false" />
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-semibold">Your product here</span>
+              <span class="block truncate text-xs tabular-nums">${sponsors.pricePerMonth}/month</span>
+            </span>
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>

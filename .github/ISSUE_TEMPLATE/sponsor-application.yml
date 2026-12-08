@@ -1,0 +1,63 @@
+name: Sponsor application
+description: Apply for a sponsor slot at the top of the Inspirary gallery.
+title: "Sponsor application: "
+labels: ["sponsor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest. You only pay after your product is approved, usually within two days.
+        This issue is public, so don't include anything you want to keep private.
+  - type: input
+    id: name
+    attributes:
+      label: Product name
+      placeholder: Acme UI
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Product link
+      description: The page the slot should link to. It must start with https://
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: input
+    id: tagline
+    attributes:
+      label: Tagline
+      description: One line, up to 50 characters.
+      placeholder: Copy-paste components for React
+    validations:
+      required: true
+  - type: textarea
+    id: logo
+    attributes:
+      label: Logo
+      description: Drag in a square SVG or PNG, at least 128 × 128 pixels.
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: Who is it for?
+      description: A sentence or two on what the product does and why it fits designers and developers.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: How should we reach you about payment?
+      description: An X handle, or an email if you're happy for it to be public. We'll also reply in this issue.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Ground rules
+      options:
+        - label: I understand the slot costs $15 a month, billed monthly, and I only pay after approval.
+          required: true
+        - label: I understand sponsoring does not affect gallery listings, and a sponsor can be removed with a refund for the unused part of the month.
+          required: true

@@ -110,3 +110,23 @@ details[open] .tag-chevron { transform: rotate(180deg); }
   .resource-card .resource-preview { transition: transform 160ms ease-out, border-color 160ms ease-out; }
   .resource-card:hover .resource-preview { transform: translateY(-2px); border-color: var(--color-accent); }
 }
+
+.sponsor-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(13.5rem, 1fr);
+  gap: .625rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  padding-bottom: .25rem;
+  scrollbar-width: none;
+}
+
+.sponsor-row::-webkit-scrollbar { display: none; }
+.sponsor-row > li { scroll-snap-align: start; }
+
+@media (width >= 64rem) {
+  .sponsor-row { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
+}

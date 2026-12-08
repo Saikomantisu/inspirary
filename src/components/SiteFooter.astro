@@ -5,8 +5,9 @@ import { collections } from '../lib/collections';
 const gallery = import.meta.env.BASE_URL;
 const repository = 'https://github.com/Saikomantisu/inspirary';
 const projectLinks = [
-  { label: 'GitHub', href: repository },
-  { label: 'Contribute', href: `${repository}/blob/master/CONTRIBUTING.md` },
+  { label: 'GitHub', href: repository, external: true },
+  { label: 'Contribute', href: `${repository}/blob/master/CONTRIBUTING.md`, external: true },
+  { label: 'Advertise', href: `${gallery}sponsor/`, external: false },
 ];
 const linkClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm text-muted hover:text-accent hover:underline hover:underline-offset-4';
 ---
@@ -33,10 +34,10 @@ const linkClass = 'inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm 
     <nav aria-labelledby="footer-project">
       <h2 id="footer-project" class="text-sm font-semibold">Project</h2>
       <ul class="mt-1 flex flex-wrap gap-x-5 sm:block">
-        {projectLinks.map(({ label, href }) => (
+        {projectLinks.map(({ label, href, external }) => (
           <li>
             <a class={linkClass} href={href}>
-              {label} <ArrowUpRightSquare size={15} aria-hidden="true" focusable="false" />
+              {label} {external && <ArrowUpRightSquare size={15} aria-hidden="true" focusable="false" />}
             </a>
           </li>
         ))}
