@@ -6,6 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "previews": "node --import tsx scripts/capture-previews.mjs",
     "dev": "astro dev --host 0.0.0.0 --port 8880 --strictPort",
     "build": "astro build",
     "preview": "astro preview",
@@ -25,6 +26,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.0",
     "@types/markdown-it": "^14.1.0",
+    "playwright": "^1.65.2",
+    "sharp": "^0.34.5",
     "tsx": "^4.0.0",
     "typescript": "~5.9.0"
   }

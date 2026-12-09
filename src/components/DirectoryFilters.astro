@@ -15,10 +15,9 @@ import Window from 'reicon-astro/icons/Window.astro';
 interface Props {
   categories: { id: string; name: string }[];
   tags: string[];
-  quickTopics: { tag: string; label: string }[];
 }
 
-const { categories, tags, quickTopics } = Astro.props;
+const { categories, tags } = Astro.props;
 const categoryIcons = new Map([
   ['', Gallery],
   ['full-websites', Window],
@@ -46,13 +45,6 @@ const categoryIcons = new Map([
     <button class="inline-grid min-w-12 shrink-0 cursor-pointer place-items-center rounded-xl border border-line bg-surface text-accent hover:border-accent aria-expanded:bg-accent-soft md:hidden" type="button" data-toggle-filters aria-label="Filters" aria-controls="filter-options" aria-expanded="false">
       <Tuning2 size={20} weight="Filled" aria-hidden="true" focusable="false" />
     </button>
-  </div>
-  <div class="quick-topics flex flex-wrap gap-1.5" role="group" aria-label="Quick topics">
-    {quickTopics.map(({ tag, label }) => (
-      <button class="filter-choice min-h-11 cursor-pointer rounded-full border border-line bg-surface px-2.5 text-sm font-medium hover:border-accent sm:px-3" type="button" data-quick-topic={tag} aria-pressed="false">
-        {label}
-      </button>
-    ))}
   </div>
   <fieldset class="filter-options mt-2 flex min-w-0 flex-wrap items-start gap-1.5" id="filter-options" data-filter-options>
     <legend class="sr-only">Categories and tags</legend>
@@ -101,19 +93,7 @@ const categoryIcons = new Map([
 </form>
 
 <style>
-  @media (width < 48rem) {
-    form:has([data-filter-options]:not([data-open])) .quick-topics { display: none; }
-    .quick-topics { margin-top: .5rem; }
-  }
-
   @media (width >= 48rem) {
-    form {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      column-gap: .75rem;
-    }
-    .filter-options, [data-active-filters] { grid-column: 1 / -1; }
     details[data-align-start] .tag-panel { inset-inline: 0 auto; }
   }
 </style>

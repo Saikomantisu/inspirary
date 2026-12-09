@@ -18,7 +18,6 @@
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --distance-base: 8px;
   --scale-medium: 0.97;
-  --folder-cover-background: linear-gradient(155deg, #9dc6b9, #5c9b8b);
 }
 
 body { background: var(--color-paper); color: var(--color-ink); }
@@ -86,7 +85,7 @@ body:has(.search-palette[open]) { overflow: hidden; }
   object-position: top;
 }
 
-.filter-choice:has(:checked), .filter-choice[aria-pressed="true"] {
+.filter-choice:has(:checked) {
   border-color: var(--color-accent);
   background-color: var(--color-accent);
   color: var(--color-surface);

@@ -46,7 +46,7 @@ An open-source library of animated React components inspired by Pinterest design
 
 - **Tags:** components, react, animation, open-source, inspiration
 
-## [ObsidianUI](https://temp.obsidianui.dev/)
+## [ObsidianUI](https://www.obsidianui.dev/)
 
 An open-source React and Tailwind CSS component library featuring animation, cursor effects, scroll interactions, and backgrounds. Preview components and add their source to a project.
 

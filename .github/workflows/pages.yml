@@ -22,6 +22,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - name: Load reviewed website previews
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: node --import tsx scripts/preview-catalog.mjs restore
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'

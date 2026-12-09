@@ -10,7 +10,7 @@ interface Props {
   descriptionText: string;
   tags: string[];
   category: { id: string; name: string };
-  preview?: string;
+  preview?: { src: string; srcset: string };
   eager?: boolean;
   hidden?: boolean;
 }
@@ -23,7 +23,7 @@ const cardId = `resource-${category.id}-${slug}`;
 <li id={cardId} class:list={['min-w-0', { 'resource-card': preview }]} hidden={Astro.props.hidden} data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
   {preview ? (
     <a class="group resource-link block rounded-xl border border-line bg-surface hover:border-accent" href={href}>
-      <ResourcePreview name={name} src={preview} eager={eager} />
+      <ResourcePreview src={preview.src} srcset={preview.srcset} eager={eager} />
       <div class="flex min-h-12 items-center justify-between gap-3 px-3 py-2 sm:px-4">
         <h3 class="text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent" data-name>{name}</h3>
         <ChevronRight size={16} class="shrink-0 text-muted group-hover:text-accent" aria-hidden="true" focusable="false" />

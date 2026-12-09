@@ -22,7 +22,13 @@ A short description of the resource.
 
 Prefer curated, useful resources over long lists of unexplained links. If access requires an account or payment, mention any limits you have verified without including prices that can quickly become outdated.
 
-A gallery screenshot is optional. To add one, save a WebP screenshot of the public site under `src/assets/previews/<category>/<resource>.webp`. Use the collection filename without `.md` for the category. Use the slug from the resource's gallery detail URL for the filename, such as `components-and-patterns/canvas-ui.webp`. An 880-pixel-wide desktop capture works well. Entries without a screenshot appear in compact rows below the gallery.
+A gallery screenshot is optional. To add one, save a WebP screenshot of the public site under `src/assets/previews/<category>/<resource>.webp`. Use the collection filename without `.md` for the category. Use the slug from the resource's gallery detail URL for the filename, such as `components-and-patterns/canvas-ui.webp`. Use a 1320 × 873 desktop viewport at 2× pixel density for a sharp full-size preview. Entries without a screenshot appear in compact rows below the gallery.
+
+To generate missing previews locally, run `npm ci`, install Chromium once with `npx playwright install --only-shell chromium`, then run `npm run previews` from the repository root. Playwright captures the first desktop viewport and saves a lossless 2640 × 1746 WebP for each entry missing an image. Review the files and commit the ones you want to publish.
+
+When you open a PR adding a website, **Capture website previews** posts the desktop screenshot in a PR comment. Review the image and merge when it looks right. Pushing changes updates the same comment. If the capture fails or you prefer a different image, add your own WebP at the path above and push again.
+
+Generated screenshots live on the repository’s `website-previews` branch. The GitHub Pages build uses the reviewed image when the merged entry’s category, slug, and URL match. A WebP committed alongside the entry takes precedence. Astro generates responsive WebP sizes for the gallery and resource detail page from either source during the build. Clicking the detail image opens the full-resolution original. To load generated images into a local checkout, run `node --import tsx scripts/preview-catalog.mjs restore` after installing dependencies. Manual runs of **Capture website previews** also provide missing captures as a downloadable artifact.
 
 ## Categories and tags
 

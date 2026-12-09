@@ -4,11 +4,11 @@ import '@fontsource-variable/instrument-sans';
 import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
 import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
 import '../../../styles/global.css';
-import ResourcePreview from '../../../components/ResourcePreview.astro';
+import { Image } from 'astro:assets';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import { collections } from '../../../lib/collections';
-import { getResourcePreview } from '../../../lib/resource-previews';
+import { getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
 
 export const getStaticPaths = (() => collections.flatMap(({ id, name, resources }) =>
   resources.map((resource) => ({
@@ -47,7 +47,17 @@ const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsTy
           </a>
         </header>
         <div class:list={['grid items-start gap-5 lg:gap-8', { 'lg:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]': preview }]}>
-          {preview && <ResourcePreview name={resource.name} src={preview} eager detail />}
+          {preview && (
+            <a href={preview.src} class="resource-preview block min-w-0 cursor-zoom-in" aria-label={`Open full-resolution screenshot of ${resource.name}`}>
+              <Image
+                {...previewImageOptions(preview)}
+                alt={`Screenshot of ${resource.name}`}
+                sizes="(min-width: 84rem) 54rem, (min-width: 64rem) 65vw, 92vw"
+                loading="eager"
+                decoding="async"
+              />
+            </a>
+          )}
           <div class="min-w-0 max-w-prose">
             <div class="description text-base leading-relaxed text-muted wrap-anywhere" set:html={resource.descriptionHtml} />
             <ul class="mt-4 flex flex-wrap gap-x-2 gap-y-1" aria-label="Tags">

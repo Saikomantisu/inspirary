@@ -6,7 +6,6 @@ const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
 const queryField = form.querySelector<HTMLInputElement>('#resource-search')!;
 const active = form.querySelector<HTMLElement>('[data-active-filters]')!;
 const toggleFilters = form.querySelector<HTMLButtonElement>('[data-toggle-filters]')!;
-const quickTopics = form.querySelectorAll<HTMLButtonElement>('[data-quick-topic]');
 const filterOptions = form.querySelector<HTMLElement>('[data-filter-options]')!;
 const tagPicker = form.querySelector<HTMLDetailsElement>('[data-tag-picker]')!;
 const tagPanel = tagPicker.querySelector<HTMLElement>('.tag-panel')!;
@@ -54,7 +53,7 @@ const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option
 let announceTimer: number | undefined;
 let animation: ReturnType<typeof animate> | undefined;
 let filterReveal: ReturnType<typeof animate> | undefined;
-const pressAnimations = new Map<HTMLElement, ReturnType<typeof animate>>();
+let filterPress: ReturnType<typeof animate> | undefined;
 const feedbackEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 function selectFacet(facet: Facet, value: string) {
@@ -100,7 +99,6 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   if (dailyPick) dailyPick.hidden = Boolean(query || hasFilters);
   active.hidden = !hasFilters;
   tagSummaryText.textContent = tag ? `Tag: ${tag}` : 'Tags';
-  for (const topic of quickTopics) topic.setAttribute('aria-pressed', String(topic.dataset.quickTopic === tag));
   empty.hidden = matches > 0;
   resultList.hidden = matches === 0;
   clearFilters.hidden = !hasFilters;
@@ -188,38 +186,28 @@ toggleFilters.addEventListener('click', () => {
   }
 });
 
-function animatePress(control: HTMLElement, pressed: boolean) {
+function animateFilterPress(pressed: boolean) {
   if (reducedMotion.matches) return;
-  const currentTransform = getComputedStyle(control).transform;
-  pressAnimations.get(control)?.cancel();
-  const feedback = animate(control, {
+  const currentTransform = getComputedStyle(toggleFilters).transform;
+  filterPress?.cancel();
+  const feedback = animate(toggleFilters, {
     transform: [currentTransform, pressed ? 'scale(0.96)' : 'scale(1)'],
   }, { duration: pressed ? 0.1 : 0.14, ease: feedbackEase });
-  pressAnimations.set(control, feedback);
+  filterPress = feedback;
   if (!pressed) void feedback.then(() => {
-    if (pressAnimations.get(control) === feedback) {
+    if (filterPress === feedback) {
       feedback.cancel();
-      pressAnimations.delete(control);
+      filterPress = undefined;
     }
   });
 }
 
-for (const control of [toggleFilters, ...quickTopics]) {
-  control.addEventListener('pointerdown', (event) => {
-    if (event.isPrimary && event.button === 0) animatePress(control, true);
-  });
-  for (const event of ['pointerup', 'pointerleave', 'pointercancel']) {
-    control.addEventListener(event, () => {
-      if (pressAnimations.has(control)) animatePress(control, false);
-    });
-  }
-}
-
-for (const topic of quickTopics) {
-  topic.addEventListener('click', () => {
-    const tag = topic.getAttribute('aria-pressed') === 'true' ? '' : topic.dataset.quickTopic!;
-    selectFacet('tag', tag);
-    updateDirectory('push');
+toggleFilters.addEventListener('pointerdown', (event) => {
+  if (event.isPrimary && event.button === 0) animateFilterPress(true);
+});
+for (const event of ['pointerup', 'pointerleave', 'pointercancel']) {
+  toggleFilters.addEventListener(event, () => {
+    if (filterPress) animateFilterPress(false);
   });
 }
 
@@ -305,7 +293,7 @@ dailyPick?.addEventListener('pickchange', () => updateDirectory());
 reducedMotion.addEventListener('change', () => {
   animation?.cancel();
   filterReveal?.cancel();
-  for (const press of pressAnimations.values()) press.cancel();
-  pressAnimations.clear();
+  filterPress?.cancel();
+  filterPress = undefined;
 });
 restoreLocation();

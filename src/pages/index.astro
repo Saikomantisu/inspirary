@@ -10,11 +10,11 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SponsorStrip from '../components/SponsorStrip.astro';
 import { collections } from '../lib/collections';
-import { getResourcePreview } from '../lib/resource-previews';
+import { getGalleryPreview } from '../lib/resource-previews';
 
-const resources = collections.flatMap((category) => category.resources
-  .map((resource) => ({ resource, category, preview: getResourcePreview(category.id, resource.slug) })));
-const screenshotResources = resources.filter(({ preview }) => preview);
+const resources = await Promise.all(collections.flatMap((category) => category.resources
+  .map(async (resource) => ({ resource, category, preview: await getGalleryPreview(category.id, resource.slug) }))));
+const screenshotResources = resources.flatMap(({ preview, ...entry }) => preview ? [{ ...entry, preview }] : []);
 const pickDate = new Date();
 const pickIndex = screenshotResources.length ? Math.floor(pickDate.getTime() / 86_400_000) % screenshotResources.length : -1;
 const textResources = resources.filter(({ preview }) => !preview);
@@ -43,7 +43,7 @@ const quickTopics = [
         <p class="mt-2 max-w-2xl text-muted">Website and app references, component libraries, fonts, icons, and images.</p>
       </div>
       <SponsorStrip />
-      <DirectoryFilters categories={collections} tags={tags} quickTopics={quickTopics} />
+      <DirectoryFilters categories={collections} tags={tags} />
       <section aria-labelledby="results-heading">
         <h2 class="sr-only" id="results-heading">Browse resources</h2>
         <p class="mb-2 text-sm tabular-nums text-muted" tabindex="-1" data-result-count>{resources.length} resources</p>

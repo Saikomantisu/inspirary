@@ -1,14 +1,22 @@
 ---
 interface Props {
-  name: string;
   src: string;
+  srcset: string;
   eager?: boolean;
-  detail?: boolean;
 }
 
-const { name, src, eager = false, detail = false } = Astro.props;
+const { src, srcset, eager = false } = Astro.props;
 ---
 
 <div class="resource-preview">
-  <img src={src} alt={detail ? `Screenshot of ${name}` : ''} width="880" height="582" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <img
+    src={src}
+    srcset={srcset}
+    sizes="(min-width: 84rem) 25rem, (min-width: 64rem) 31vw, (min-width: 40rem) 46vw, 92vw"
+    alt=""
+    width="1320"
+    height="873"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
 </div>
