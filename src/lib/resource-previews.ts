@@ -26,3 +26,21 @@ export async function getGalleryPreview(category: string, slug: string) {
   const thumbnail = await getImage(previewImageOptions(original));
   return { src: thumbnail.srcSet.values[0]?.url ?? thumbnail.src, srcset: thumbnail.srcSet.attribute };
 }
+
+export async function getOgPreview(src: ImageMetadata) {
+  const image = await getImage({
+    src,
+    width: 1200,
+    height: 630,
+    fit: 'cover',
+    position: 'top',
+    format: 'jpeg',
+    quality: 88,
+  });
+  return {
+    src: image.src,
+    width: Number(image.attributes.width) || 1200,
+    height: Number(image.attributes.height) || 630,
+    type: 'image/jpeg',
+  };
+}

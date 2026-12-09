@@ -8,6 +8,7 @@ import ResourceCard from '../components/ResourceCard.astro';
 import SearchPalette from '../components/SearchPalette.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import SocialMeta from '../components/SocialMeta.astro';
 import SponsorStrip from '../components/SponsorStrip.astro';
 import { collections } from '../lib/collections';
 import { getGalleryPreview } from '../lib/resource-previews';
@@ -24,6 +25,9 @@ const quickTopics = [
   { tag: 'heroes', label: 'Hero sections' },
   { tag: 'navigation', label: 'Navigation' },
 ].filter(({ tag }) => tags.includes(tag));
+
+const pageTitle = 'Inspirary · UI design references and component libraries';
+const pageDescription = 'Browse website and app design galleries, then find component libraries for your stack, plus fonts, icons, and images.';
 ---
 
 <!doctype html>
@@ -32,8 +36,9 @@ const quickTopics = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
-    <meta name="description" content="Browse website and app design galleries, then find component libraries for your stack, plus fonts, icons, and images." />
-    <title>Inspirary · UI design references and component libraries</title>
+    <meta name="description" content={pageDescription} />
+    <title>{pageTitle}</title>
+    <SocialMeta title={pageTitle} description={pageDescription} />
   </head>
   <body class="flex min-h-dvh flex-col antialiased">
     <SiteHeader />
