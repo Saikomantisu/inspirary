@@ -1,0 +1,191 @@
+---
+import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
+import { collections } from '../lib/collections';
+
+const gallery = import.meta.env.BASE_URL;
+const repository = 'https://github.com/Saikomantisu/inspirary';
+const projectLinks = [
+  { label: 'GitHub', href: repository, external: true },
+  { label: 'Contribute', href: `${repository}/blob/master/CONTRIBUTING.md`, external: true },
+  { label: 'Advertise', href: `${gallery}sponsor/`, external: false },
+];
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="masthead">
+      <div class="identity">
+        <a class="wordmark" href={gallery}>Inspirary</a>
+        <p>A curated library of design resources.</p>
+      </div>
+
+      <div class="specimens" aria-hidden="true">
+        <div class="card type-card">
+          <div class="card-face">
+            <span class="caption">Typography</span>
+            <span class="letterform">Aa</span>
+          </div>
+        </div>
+        <div class="card interface-card">
+          <div class="card-face">
+            <span class="caption">Interfaces</span>
+            <div class="wireframe">
+              <div class="toolbar"><i></i><i></i><i></i></div>
+              <div class="wireframe-body"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="card icon-card">
+          <div class="card-face">
+            <span class="caption">Icons</span>
+            <div class="flower">
+              {Array.from({ length: 6 }, (_, i) => <i style={`--angle: ${30 * i}deg`}></i>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <nav aria-labelledby="footer-collections">
+        <h2 id="footer-collections">Collections</h2>
+        <ul class="collection-links">
+          {collections.map(({ id, name }) => (
+            <li><a href={`${gallery}?category=${encodeURIComponent(id)}`}>{name}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Project</h2>
+        <ul>
+          {projectLinks.map(({ label, href, external }) => (
+            <li>
+              <a href={href}>{label} {external && <ArrowUpRight size={14} aria-hidden="true" focusable="false" />}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background: #073e39;
+    color: #f7f7e9;
+  }
+
+  .site-footer a:focus-visible { outline-color: #ddf39b; }
+
+  .masthead {
+    display: grid;
+    grid-template-columns: 1fr .9fr;
+    align-items: end;
+    gap: 2rem;
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+    border-bottom: 1px solid #49706a;
+  }
+
+  .identity { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .wordmark {
+    display: inline-block;
+    font-size: clamp(4.5rem, 8.7vw, 8.25rem);
+    font-weight: 580;
+    line-height: .98;
+    letter-spacing: -.075em;
+  }
+  .identity p { margin-top: 1rem; font-size: clamp(.94rem, 1.3vw, 1.1rem); color: #c6d8cb; }
+
+  .specimens {
+    position: relative;
+    width: min(100%, 33rem);
+    justify-self: end;
+    aspect-ratio: 2.6;
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .card {
+    position: absolute;
+    top: 20%;
+    width: 33%;
+    height: 127%;
+  }
+  .card-face {
+    height: 100%;
+    padding: 2.8cqi;
+    border: 1px solid #263e35;
+    border-radius: 1.3cqi;
+    color: #21382e;
+    background: var(--stock);
+    box-shadow: -1cqi 1cqi 2cqi rgb(11 32 29 / 16%);
+  }
+  .caption {
+    display: block;
+    padding-bottom: 1.5cqi;
+    border-bottom: 1px solid currentColor;
+    font: 600 clamp(.56rem, 2cqi, .7rem)/1.2 ui-monospace, monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .type-card { left: 5%; top: 29%; rotate: -14deg; --stock: #d3c3ec; --turn: 5deg; }
+  .letterform { display: block; margin-top: 1.8cqi; font: italic 21cqi/.95 Georgia, serif; letter-spacing: -.12em; }
+  .interface-card { left: 32%; top: 10%; rotate: -3deg; --stock: #ffa989; --turn: 2deg; }
+  .wireframe { margin-top: 3cqi; border: 1.5px solid; border-radius: 1cqi; }
+  .toolbar { display: flex; gap: .8cqi; padding: 1.4cqi; border-bottom: 1px solid; }
+  .toolbar i { width: .9cqi; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+  .wireframe-body { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4cqi; padding: 1.5cqi; }
+  .wireframe-body i { height: 4cqi; border: 1px solid; border-radius: .4cqi; }
+  .wireframe-body i:first-child {
+    grid-column: 1 / -1;
+    height: 8cqi;
+    background: repeating-linear-gradient(-45deg, transparent 0 1cqi, currentColor 1cqi calc(1cqi + 1px));
+  }
+  .icon-card { left: 59%; top: 24%; rotate: 12deg; --stock: #e2f49b; --turn: -5deg; }
+  .flower { position: relative; width: 21cqi; aspect-ratio: 1; margin: 2.4cqi auto; }
+  .flower i { position: absolute; inset: 0 35%; border-radius: 50%; background: currentColor; rotate: var(--angle); }
+  .flower::after { content: ''; position: absolute; inset: 42%; border-radius: 50%; background: #e2f49b; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .specimens { --card-ease: cubic-bezier(.32, .08, .24, 1); }
+    .card-face {
+      pointer-events: none;
+      transform-origin: 50% 78%;
+      transition: transform 380ms var(--card-ease);
+    }
+    .card:hover .card-face { transform: translateY(-1.6cqi) rotate(var(--turn)); }
+    .letterform, .flower { transition: transform 420ms var(--card-ease); }
+    .type-card:hover .letterform { transform: translateX(.5cqi) skewX(-4deg); }
+    .icon-card:hover .flower { transform: rotate(35deg); }
+    .toolbar i { transition: transform 250ms var(--card-ease); }
+    .interface-card:hover .toolbar i { transform: translateY(-.5cqi); }
+    .interface-card:hover .toolbar i:nth-child(2) { transition-delay: 30ms; }
+    .interface-card:hover .toolbar i:nth-child(3) { transition-delay: 60ms; }
+  }
+
+  .footer-nav {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 2rem;
+    padding-block: 2rem 3rem;
+  }
+  h2 { color: #b8cdc0; font: 550 .72rem/1.4 ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; }
+  nav ul { margin-top: .7rem; }
+  .collection-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; }
+  nav a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; font-size: .95rem; }
+  nav a:hover { color: #e2f49b; text-decoration: underline; text-underline-offset: .22em; }
+
+  @media (width < 48rem) {
+    .masthead { gap: 1rem; }
+    .wordmark { font-size: clamp(3.9rem, 9.5vw, 4.5rem); }
+    .collection-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (width < 36rem) {
+    .masthead { grid-template-columns: 1fr; gap: 1.5rem; }
+    .identity { padding-bottom: 0; }
+    .identity p { margin-top: .65rem; }
+    .specimens { width: min(94%, 21rem); justify-self: center; }
+    .footer-nav { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 1.6rem 3.5rem; }
+    .footer-nav nav:last-child ul { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
+  }
+</style>

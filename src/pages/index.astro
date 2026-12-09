@@ -1,0 +1,88 @@
+---
+import '@fontsource-variable/instrument-sans';
+import ArrowUp from 'reicon-astro/icons/ArrowUp.astro';
+import '../styles/global.css';
+import DirectoryFilters from '../components/DirectoryFilters.astro';
+import DailyPick from '../components/DailyPick.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import SearchPalette from '../components/SearchPalette.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SponsorStrip from '../components/SponsorStrip.astro';
+import { collections } from '../lib/collections';
+import { getGalleryPreview } from '../lib/resource-previews';
+
+const resources = await Promise.all(collections.flatMap((category) => category.resources
+  .map(async (resource) => ({ resource, category, preview: await getGalleryPreview(category.id, resource.slug) }))));
+const screenshotResources = resources.flatMap(({ preview, ...entry }) => preview ? [{ ...entry, preview }] : []);
+const pickDate = new Date();
+const pickIndex = screenshotResources.length ? Math.floor(pickDate.getTime() / 86_400_000) % screenshotResources.length : -1;
+const textResources = resources.filter(({ preview }) => !preview);
+const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].sort();
+const quickTopics = [
+  { tag: 'pricing', label: 'Pricing' },
+  { tag: 'heroes', label: 'Hero sections' },
+  { tag: 'navigation', label: 'Navigation' },
+].filter(({ tag }) => tags.includes(tag));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
+    <meta name="description" content="Browse website and app design galleries, then find component libraries for your stack, plus fonts, icons, and images." />
+    <title>Inspirary · UI design references and component libraries</title>
+  </head>
+  <body class="flex min-h-dvh flex-col antialiased">
+    <SiteHeader />
+    <main class="shell gallery-page pt-6 pb-14 sm:pt-9" id="main" tabindex="-1">
+      <div class="mb-5 sm:mb-6">
+        <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Find UI ideas you can build on</h1>
+        <p class="mt-2 max-w-2xl text-muted">Website and app references, component libraries, fonts, icons, and images.</p>
+      </div>
+      <SponsorStrip />
+      <DirectoryFilters categories={collections} tags={tags} />
+      <section aria-labelledby="results-heading">
+        <h2 class="sr-only" id="results-heading">Browse resources</h2>
+        <p class="mb-2 text-sm tabular-nums text-muted" tabindex="-1" data-result-count>{resources.length} resources</p>
+        <p class="sr-only" role="status" data-result-status></p>
+        <div class="rounded-xl border border-line bg-surface p-6 sm:p-8" data-no-results hidden>
+          <h3 class="text-lg font-semibold">No resources found</h3>
+          <p class="mt-1 text-muted wrap-anywhere" data-empty-description></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button class="active-filter raised-button" type="button" data-clear="filters" hidden>Clear filters</button>
+            <button class="active-filter raised-button" type="button" data-clear="query" hidden>Clear search</button>
+          </div>
+        </div>
+        <div class="space-y-6" data-results>
+          {screenshotResources.length > 0 && (
+            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3" aria-label="Resources with screenshots" data-result-list>
+              <li class="min-w-0 has-[section[hidden]]:hidden"><DailyPick resources={screenshotResources} pickDate={pickDate} pickIndex={pickIndex} /></li>
+              {screenshotResources.map(({ resource, category, preview }, index) => (
+                <ResourceCard {...resource} category={category} preview={preview} eager={index < 6} hidden={index === pickIndex} />
+              ))}
+            </ul>
+          )}
+          {textResources.length > 0 && (
+            <ul class="divide-y divide-line rounded-xl border border-line bg-surface py-1" aria-label="Resources without screenshots" data-result-list>
+              {textResources.map(({ resource, category }) => (
+                <ResourceCard {...resource} category={category} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </main>
+    <SiteFooter />
+    <button class="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 inline-grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-accent shadow-sm hover:bg-accent-soft" type="button" aria-label="Back to top" data-back-to-top hidden>
+      <ArrowUp size={21} aria-hidden="true" focusable="false" />
+    </button>
+    <SearchPalette quickTopics={quickTopics} />
+  </body>
+</html>
+
+<script>
+  import '../scripts/directory';
+</script>

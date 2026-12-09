@@ -1,0 +1,99 @@
+---
+import ChevronDown from 'reicon-astro/icons/ChevronDown.astro';
+import CloseCircle from 'reicon-astro/icons/CloseCircle.astro';
+import Gallery from 'reicon-astro/icons/Gallery.astro';
+import Image from 'reicon-astro/icons/Image.astro';
+import Layout from 'reicon-astro/icons/Layout.astro';
+import Mobile from 'reicon-astro/icons/Mobile.astro';
+import Search3 from 'reicon-astro/icons/Search3.astro';
+import Star from 'reicon-astro/icons/Star.astro';
+import Text from 'reicon-astro/icons/Text.astro';
+import Tuning2 from 'reicon-astro/icons/Tuning2.astro';
+import Widget from 'reicon-astro/icons/Widget.astro';
+import Window from 'reicon-astro/icons/Window.astro';
+
+interface Props {
+  categories: { id: string; name: string }[];
+  tags: string[];
+}
+
+const { categories, tags } = Astro.props;
+const categoryIcons = new Map([
+  ['', Gallery],
+  ['full-websites', Window],
+  ['landing-pages', Layout],
+  ['app-interfaces', Mobile],
+  ['components-and-patterns', Widget],
+  ['typography', Text],
+  ['icons', Star],
+  ['images', Image],
+]);
+---
+
+<!-- Search input and button patterns adapted from David UI's MIT-licensed HTML components. -->
+<form class="mb-2 md:mb-3" data-filters role="search" aria-label="Resource directory">
+  <label class="sr-only" for="resource-search">Search resources</label>
+  <div class="flex min-w-0 flex-1 items-stretch gap-2">
+    <div class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface pr-1.5 pl-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent">
+      <Search3 size={19} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
+      <input class="min-h-12 min-w-0 flex-1 placeholder:text-muted" id="resource-search" type="search" name="q" placeholder="Try pricing + React" autocomplete="off" />
+      <button class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 text-muted hover:bg-accent-soft hover:text-accent" type="button" aria-label="Open command search" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
+        <kbd class="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line bg-paper px-1.5 font-sans text-xs font-semibold" data-search-modifier aria-hidden="true">Ctrl</kbd>
+        <kbd class="inline-grid size-6 place-items-center rounded-md border border-line bg-paper font-sans text-xs font-semibold" aria-hidden="true">K</kbd>
+      </button>
+    </div>
+    <button class="inline-grid min-w-12 shrink-0 cursor-pointer place-items-center rounded-xl border border-line bg-surface text-accent hover:border-accent aria-expanded:bg-accent-soft md:hidden" type="button" data-toggle-filters aria-label="Filters" aria-controls="filter-options" aria-expanded="false">
+      <Tuning2 size={20} weight="Filled" aria-hidden="true" focusable="false" />
+    </button>
+  </div>
+  <fieldset class="filter-options mt-2 flex min-w-0 flex-wrap items-start gap-1.5" id="filter-options" data-filter-options>
+    <legend class="sr-only">Categories and tags</legend>
+    {[{ id: '', name: 'All' }, ...categories].map(({ id, name }) => {
+      const Icon = categoryIcons.get(id) ?? Gallery;
+      return (
+        <label class="filter-choice inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium hover:border-accent">
+          <input class="sr-only" type="radio" name="category" value={id} checked={!id} />
+          <Icon size={16} class="shrink-0" aria-hidden="true" focusable="false" />
+          {name}
+        </label>
+      );
+    })}
+    <details class="relative max-w-full" data-tag-picker>
+      <summary class="tag-summary flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:border-accent">
+        <span data-tag-summary>Tags</span>
+        <ChevronDown size={16} class="tag-chevron shrink-0 text-accent" aria-hidden="true" focusable="false" />
+      </summary>
+      <div class="tag-panel mt-2 w-72 max-w-full rounded-xl border border-line bg-surface p-3 shadow-sm md:absolute md:right-0 md:z-10 md:max-w-none">
+        <label class="mb-1 block text-sm font-semibold" for="tag-search">Find a tag</label>
+        <input class="mb-2 min-h-11 w-full rounded-lg border border-line px-2.5" type="search" id="tag-search" data-tag-search autocomplete="off" />
+        <fieldset class="max-h-56 overflow-auto">
+          <legend class="sr-only">Tag</legend>
+          <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-accent-soft">
+            <input class="accent-accent" type="radio" name="tag" value="" checked /> Any tag
+          </label>
+          {tags.map((tag) => (
+            <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-accent-soft" data-tag-option>
+              <input class="accent-accent" type="radio" name="tag" value={tag} /> {tag}
+            </label>
+          ))}
+        </fieldset>
+        <p class="px-2 text-sm text-muted" data-no-tags hidden>No matching tags.</p>
+      </div>
+    </details>
+  </fieldset>
+
+  <div class="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters" data-active-filters hidden>
+    {['category', 'tag'].map((facet) => (
+      <button class="active-filter raised-button max-w-full" type="button" data-clear={facet} hidden>
+        <span class="truncate" data-filter-label></span>
+        <CloseCircle size={17} weight="Filled" class="shrink-0" aria-hidden="true" focusable="false" />
+      </button>
+    ))}
+  </div>
+</form>
+
+<style>
+  @media (width >= 48rem) {
+    details[data-align-start] .tag-panel { inset-inline: 0 auto; }
+  }
+</style>

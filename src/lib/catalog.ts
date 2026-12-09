@@ -1,0 +1,84 @@
+import MarkdownIt from 'markdown-it';
+
+const markdown = new MarkdownIt({ html: false });
+
+markdown.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
+  const link = tokens[index];
+  if (/^(?:https?:)?\/\//i.test(link.attrGet('href') ?? '')) {
+    link.attrSet('target', '_blank');
+    link.attrSet('rel', 'noopener');
+  }
+  return renderer.renderToken(tokens, index, options);
+};
+
+interface Resource {
+  name: string;
+  slug: string;
+  url: string;
+  descriptionHtml: string;
+  descriptionText: string;
+  tags: string[];
+}
+
+export function parseCollection(file: string, source: string) {
+  const lines = source.split(/\r?\n/);
+  const tokens = markdown.parse(source, {});
+  const label = tokens.findIndex((token) => token.type === 'heading_open' && token.tag === 'h1');
+  const name = tokens[label + 1]?.content.trim();
+  if (label < 0 || !name) throw new Error(`${file}: missing collection heading`);
+
+  const starts = tokens.flatMap((token, index) =>
+    token.type === 'heading_open' && token.tag === 'h2' && token.level === 0 ? [index] : [],
+  );
+  if (starts.length === 0) throw new Error(`${file}: missing resource entries`);
+  const slugs = new Set<string>();
+
+  const resources = starts.map((start, index): Resource => {
+    const heading = tokens[start];
+    const link = tokens[start + 1].children ?? [];
+    const url = link[0]?.type === 'link_open' ? link[0].attrGet('href') : undefined;
+    const title = link.slice(1, -1).map((token) => token.content).join('').trim();
+    const location = `${file}:${heading.map![0] + 1}`;
+    if (!url || link.at(-1)?.type !== 'link_close' || !title || !URL.canParse(url)
+      || !['http:', 'https:'].includes(new URL(url).protocol)) {
+      throw new Error(`${location}: use a linked resource name with an HTTP(S) URL`);
+    }
+
+    const next = tokens[starts[index + 1]];
+    const body = lines.slice(heading.map![1], next?.map?.[0]);
+    const tagsLine = body.findLastIndex((line) => line.trim());
+    const tagList = /^- \*\*Tags:\*\*\s+(.+)$/.exec(body[tagsLine] ?? '');
+    const tags = tagList?.[1].split(',').map((tag) => tag.trim());
+    if (!tags?.length || tags.some((tag) => !/^[a-z\d]+(?:-[a-z\d]+)*$/.test(tag))) {
+      throw new Error(`${location}: finish the entry with comma-separated lowercase tags`);
+    }
+
+    const description = body.slice(0, tagsLine).join('\n').trim();
+    if (!description) throw new Error(`${location}: add a resource description`);
+    const slug = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || new URL(url).hostname;
+    if (slugs.has(slug)) throw new Error(`${location}: duplicate resource name for gallery route: ${title}`);
+    slugs.add(slug);
+    const descriptionText = markdown.parse(description, {}).flatMap((token) =>
+      (token.children ?? []).map((child) => child.content),
+    ).join(' ');
+    return { name: title, slug, url, descriptionHtml: markdown.render(description), descriptionText, tags: [...new Set(tags)] };
+  });
+
+  return { id: file.split('/').at(-1)!.replace(/\.md$/, ''), name, resources };
+}
+
+export function parseCatalog(files: Record<string, string>) {
+  const urls = new Map<string, string>();
+  return Object.entries(files).map(([file, content]) => {
+    const collection = parseCollection(file, content);
+    for (const resource of collection.resources) {
+      const url = new URL(resource.url);
+      const key = `${url.host}${url.pathname.replace(/\/+$/, '')}${url.search}${url.hash}`;
+      const first = urls.get(key);
+      if (first) throw new Error(`${file}: duplicate URL for ${resource.name} (already in ${first})`);
+      urls.set(key, file);
+    }
+    return collection;
+  });
+}

@@ -1,0 +1,72 @@
+name: Capture website previews
+
+on:
+  pull_request_target:
+    branches: [master]
+    types: [opened, reopened, synchronize, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-previews-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      planned: ${{ steps.plan.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - id: plan
+        name: Find websites added by this PR
+        if: github.event_name == 'pull_request_target'
+        run: |
+          node --import tsx scripts/preview-catalog.mjs plan "$RUNNER_TEMP/website-previews"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "capture=$(jq 'any(.[]; .source == "capture")' "$RUNNER_TEMP/website-previews/plan.json")" >> "$GITHUB_OUTPUT"
+      - run: npx playwright install --with-deps --only-shell chromium
+        if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.capture == 'true'
+      - run: npm run previews
+        env:
+          PREVIEW_PLAN: ${{ github.event_name == 'pull_request_target' && format('{0}/website-previews/plan.json', runner.temp) || '' }}
+          PREVIEW_OUTPUT_DIR: ${{ runner.temp }}/website-previews
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: website-previews
+          path: ${{ runner.temp }}/website-previews/
+          if-no-files-found: ignore
+          overwrite: true
+
+  comment:
+    if: ${{ !cancelled() && github.event_name == 'pull_request_target' && needs.capture.outputs.planned == 'true' }}
+    needs: capture
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-previews
+          path: ${{ runner.temp }}/website-previews
+      - uses: actions/github-script@v8
+        env:
+          PREVIEW_OUTPUT_DIR: ${{ runner.temp }}/website-previews
+        with:
+          script: await require('./scripts/comment-previews.cjs')({ github, context })

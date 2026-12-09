@@ -1,0 +1,92 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import '@fontsource-variable/instrument-sans';
+import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
+import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
+import '../../../styles/global.css';
+import { Image } from 'astro:assets';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import { collections } from '../../../lib/collections';
+import { getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
+
+export const getStaticPaths = (() => collections.flatMap(({ id, name, resources }) =>
+  resources.map((resource) => ({
+    params: { category: id, slug: resource.slug },
+    props: { resource, categoryName: name, preview: getResourcePreview(id, resource.slug) },
+  })),
+)) satisfies GetStaticPaths;
+
+const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
+    <meta name="description" content={resource.descriptionText} />
+    <title>{resource.name} · Inspirary</title>
+  </head>
+  <body class="flex min-h-dvh flex-col antialiased">
+    <SiteHeader />
+    <main class="shell resource-page pt-5 pb-14 sm:pt-8" id="main">
+      <a class="mb-3 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={import.meta.env.BASE_URL} data-back-to-gallery>
+        <ArrowLeft size={18} class="mr-2 shrink-0" aria-hidden="true" focusable="false" /> Back to gallery
+      </a>
+      <article>
+        <header class="mb-4 flex flex-wrap items-end justify-between gap-x-5 gap-y-3 sm:mb-6">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm font-medium text-muted">{categoryName}</p>
+            <h1 class="min-w-0 text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">{resource.name}</h1>
+          </div>
+          <a class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-surface hover:underline hover:underline-offset-4" href={resource.url} target="_blank" rel="noopener">
+            Visit website <ArrowUpRightSquare size={18} weight="Filled" aria-hidden="true" focusable="false" />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        </header>
+        <div class:list={['grid items-start gap-5 lg:gap-8', { 'lg:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]': preview }]}>
+          {preview && (
+            <a href={preview.src} class="resource-preview block min-w-0 cursor-zoom-in" aria-label={`Open full-resolution screenshot of ${resource.name}`}>
+              <Image
+                {...previewImageOptions(preview)}
+                alt={`Screenshot of ${resource.name}`}
+                sizes="(min-width: 84rem) 54rem, (min-width: 64rem) 65vw, 92vw"
+                loading="eager"
+                decoding="async"
+              />
+            </a>
+          )}
+          <div class="min-w-0 max-w-prose">
+            <div class="description text-base leading-relaxed text-muted wrap-anywhere" set:html={resource.descriptionHtml} />
+            <ul class="mt-4 flex flex-wrap gap-x-2 gap-y-1" aria-label="Tags">
+              {resource.tags.map((tag) => (
+                <li>
+                  <a class="inline-flex min-h-11 items-center rounded-full bg-accent-soft px-3 text-sm text-accent hover:underline" href={`${import.meta.env.BASE_URL}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </article>
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('[data-back-to-gallery]');
+  if (back && document.referrer) {
+    const referrer = new URL(document.referrer);
+    const gallery = new URL(back.href);
+    if (referrer.origin === gallery.origin && referrer.pathname === gallery.pathname) {
+      back.href = referrer.href;
+      back.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length <= 1) return;
+        event.preventDefault();
+        history.back();
+      });
+    }
+  }
+</script>
