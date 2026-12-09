@@ -51,3 +51,9 @@ Keep the category list small. Propose a new category only when several resources
 ## Report a problem
 
 Open an issue or pull request for broken links, duplicate entries, or descriptions that no longer match a resource. Include the affected URL and the correction when possible.
+
+## Check and deploy the gallery
+
+With Node.js 24, run `npm ci`, `npm run check`, `npm test`, and `npm run build`. Pull requests to `master` run the same checks.
+
+For the first deployment, select **GitHub Actions** under **Settings → Pages → Source**. Successful builds on `master` publish the gallery to GitHub Pages.
