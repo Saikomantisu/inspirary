@@ -18,7 +18,7 @@ Found a useful resource or a broken link? See the [contribution guide](CONTRIBUT
 
 ## Run the website locally
 
-With Node.js 24, run `npm ci` and `npm run dev`. Open `http://localhost:8880/inspirary/` to browse the gallery.
+With Node.js 24, run `npm ci` and `npm run dev`. Open `http://localhost:8880/` to browse the gallery.
 
 ## License and credits
 
