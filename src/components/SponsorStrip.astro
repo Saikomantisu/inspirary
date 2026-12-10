@@ -13,7 +13,7 @@ const cardClass = 'sponsor-card flex h-full min-h-[4.5rem] min-w-0 items-center 
       <li class="min-w-0">
         {sponsor ? (
           <a class:list={[cardClass, 'border border-line bg-surface hover:border-accent']} href={sponsor.href} rel="sponsored noopener" title={sponsor.tagline}>
-            <img class="size-9 shrink-0 rounded-lg bg-white object-contain p-0.5" src={sponsor.logo} alt="" width="36" height="36" loading="lazy" decoding="async" />
+            <img class="size-12 shrink-0 rounded-xl bg-white object-contain p-0.5" src={sponsor.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />
             <span class="min-w-0">
               <span class="block truncate text-sm font-semibold">{sponsor.name}</span>
               <span class="line-clamp-2 text-xs leading-snug text-muted">{sponsor.tagline}</span>
@@ -21,8 +21,8 @@ const cardClass = 'sponsor-card flex h-full min-h-[4.5rem] min-w-0 items-center 
           </a>
         ) : (
           <a class:list={[cardClass, 'group border border-dashed border-muted/40 text-muted hover:border-accent hover:text-accent']} href={sponsorPage} aria-label={`Sponsor slot ${index + 1} is open, $${sponsors.pricePerMonth} a month`}>
-            <span class="grid size-9 shrink-0 place-items-center rounded-lg border border-dashed border-current">
-              <Add size={16} aria-hidden="true" focusable="false" />
+            <span class="grid size-12 shrink-0 place-items-center rounded-xl border border-dashed border-current">
+              <Add size={20} aria-hidden="true" focusable="false" />
             </span>
             <span class="min-w-0">
               <span class="block text-sm font-semibold">Your product here</span>

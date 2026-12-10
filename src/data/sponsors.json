@@ -1,4 +1,15 @@
 {
   "pricePerMonth": 15,
-  "slots": [null, null, null, null, null]
+  "slots": [
+    {
+      "name": "Eris UI",
+      "url": "https://erisui.dev",
+      "tagline": "Accessible UI components for Astro",
+      "logo": "eris-ui.png"
+    },
+    null,
+    null,
+    null,
+    null
+  ]
 }
