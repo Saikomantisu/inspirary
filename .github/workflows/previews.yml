@@ -1,7 +1,9 @@
 name: Capture website previews
 
+# Runs with a read-only token and no secrets, so it is safe for pull requests from forks.
+# "Post website previews" picks up the images afterwards with trusted code from master.
 on:
-  pull_request_target:
+  pull_request:
     branches: [master]
     types: [opened, reopened, synchronize, edited]
   workflow_dispatch:
@@ -17,12 +19,11 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    outputs:
-      planned: ${{ steps.plan.outputs.ready }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -30,17 +31,21 @@ jobs:
       - run: npm ci
       - id: plan
         name: Find websites added by this PR
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         run: |
           node --import tsx scripts/preview-catalog.mjs plan "$RUNNER_TEMP/website-previews"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "capture=$(jq 'any(.[]; .source == "capture")' "$RUNNER_TEMP/website-previews/plan.json")" >> "$GITHUB_OUTPUT"
       - run: npx playwright install --with-deps --only-shell chromium
         if: github.event_name == 'workflow_dispatch' || steps.plan.outputs.capture == 'true'
       - run: npm run previews
         env:
-          PREVIEW_PLAN: ${{ github.event_name == 'pull_request_target' && format('{0}/website-previews/plan.json', runner.temp) || '' }}
+          PREVIEW_PLAN: ${{ github.event_name == 'pull_request' && format('{0}/website-previews/plan.json', runner.temp) || '' }}
           PREVIEW_OUTPUT_DIR: ${{ runner.temp }}/website-previews
+      - name: Record the pull request number
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "$PR_NUMBER" > "$RUNNER_TEMP/website-previews/pr-number"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -48,25 +53,3 @@ jobs:
           path: ${{ runner.temp }}/website-previews/
           if-no-files-found: ignore
           overwrite: true
-
-  comment:
-    if: ${{ !cancelled() && github.event_name == 'pull_request_target' && needs.capture.outputs.planned == 'true' }}
-    needs: capture
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: website-previews
-          path: ${{ runner.temp }}/website-previews
-      - uses: actions/github-script@v8
-        env:
-          PREVIEW_OUTPUT_DIR: ${{ runner.temp }}/website-previews
-        with:
-          script: await require('./scripts/comment-previews.cjs')({ github, context })
