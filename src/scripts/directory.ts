@@ -65,7 +65,9 @@ function selectFacet(facet: Facet, value: string) {
 
 function restoreLocation() {
   const params = new URL(location.href).searchParams;
-  queryField.value = params.get('q') ?? '';
+  const query = params.get('q') ?? '';
+  // The URL holds the trimmed query. Keep a trailing space typed before pageshow.
+  if (queryField.value.trim() !== query) queryField.value = query;
   setView(Boolean(history.state?.list));
   selectFacet('category', params.get('category') ?? '');
   selectFacet('tag', params.get('tag') ?? '');
