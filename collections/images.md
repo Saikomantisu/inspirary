@@ -4,6 +4,12 @@ Image galleries and tools for finding backgrounds, illustrations, and other visu
 
 [Back to the collection](../README.md)
 
+## [Winkfold](https://winkfold.akoder.xyz/)
+
+A free, open source library of 86 handcrafted animated SVG avatars, generated from any name or email in packs such as doodles, blocks, profiles, and bloom. Install it from npm for React, Next.js Server Components, or web components, or embed avatars with its URL API. It works as a drop-in replacement for boring-avatars and is licensed under MIT.
+
+- **Tags:** images, avatars, svg, animation, react, open-source
+
 ## [Shaape](https://shaape.co/)
 
 A free library of abstract SVG shapes and grainy gradient vectors for web and graphic design. Browse collections or generate a random shape, then copy SVG code or download SVG and PNG files.
