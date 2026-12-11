@@ -4,12 +4,6 @@ Image galleries and tools for finding backgrounds, illustrations, and other visu
 
 [Back to the collection](../README.md)
 
-## [Shaape](https://shaape.co/)
-
-A free library of abstract SVG shapes and grainy gradient vectors for web and graphic design. Browse collections or generate a random shape, then copy SVG code or download SVG and PNG files.
-
-- **Tags:** images, illustrations, svg, shapes, gradients
-
 ## [MotionVideo](https://motionvideo.xyz/)
 
 A searchable gallery of AI-made motion videos with the prompts behind them, useful for exploring motion design and creating variations. The site also offers a paid pack of motion design skills for coding agents.

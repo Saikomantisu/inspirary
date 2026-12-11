@@ -27,3 +27,15 @@ A library of animated icons that you can customize and export in formats such as
 A library of hand-drawn SVG icons in five styles: stroke, solid, duo-stroke, duo-solid, and contrast. Use them from a Figma file, or search the web app and copy icons as SVG or React, Vue, Svelte, React Native, or Solid code. A free pack covers personal and commercial use, and a one-time purchase unlocks the full library.
 
 - **Tags:** icons, svg, figma, react, vue, svelte
+
+## [Reicon](https://reicon.dev/)
+
+A free, open source library of outline and filled SVG icons drawn on a 24 × 24 grid and licensed under MIT. Install it from npm for React, Vue, Angular, Svelte, Astro, Flutter, and other frameworks, or use its Figma plugin, VS Code extension, or MCP server for coding agents. A paid Pro tier adds more icons.
+
+- **Tags:** icons, svg, open-source, react, vue, figma
+
+## [Shaape](https://shaape.co/)
+
+A free, open source library of abstract SVG shapes and grainy gradient vectors for web and graphic design. Browse collections or generate a random shape, then copy SVG code or download SVG and PNG files.
+
+- **Tags:** icons, svg, shapes, gradients, illustrations, open-source
