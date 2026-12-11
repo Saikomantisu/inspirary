@@ -1,73 +1,146 @@
 ---
+import ArrowRight from 'reicon-astro/icons/ArrowRight.astro';
 import ChevronRight from 'reicon-astro/icons/ChevronRight.astro';
-import CloseCircle from 'reicon-astro/icons/CloseCircle.astro';
-import Search3 from 'reicon-astro/icons/Search3.astro';
+import Search from 'reicon-astro/icons/Search.astro';
 import Tag from 'reicon-astro/icons/Tag.astro';
 import Window from 'reicon-astro/icons/Window.astro';
+import Xmark from 'reicon-astro/icons/Xmark.astro';
 
 interface Props { quickTopics: { tag: string; label: string }[] }
 const { quickTopics } = Astro.props;
 ---
 
-<dialog id="search-palette" class="search-palette rounded-2xl border border-line bg-surface text-ink shadow-lg" aria-labelledby="search-palette-title" data-search-palette>
-  <form class="flex flex-col" data-palette-form>
-    <div class="shrink-0 border-b border-line px-3 pb-3 sm:px-4">
-      <div class="flex min-h-12 items-center justify-between gap-3">
-        <h2 id="search-palette-title" class="pl-1 text-base font-semibold tracking-tight">Search resources</h2>
-        <button class="inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent active:bg-accent/15" type="button" aria-label="Close search" data-close-search>
-          <CloseCircle size={20} weight="Filled" aria-hidden="true" focusable="false" />
-        </button>
-      </div>
+<dialog id="search-palette" aria-labelledby="search-palette-title" data-search-palette>
+  <form data-palette-form>
+    <h2 id="search-palette-title" class="sr-only">Search resources</h2>
+    <div class="entry">
+      <Search size={24} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
       <label for="palette-search" class="sr-only">Search resources</label>
-      <div class="flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-paper px-3 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
-        <Search3 size={19} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
-        <input class="min-h-11 min-w-0 flex-1 placeholder:text-muted" id="palette-search" type="search" placeholder="Try pricing + React" autocomplete="off" autofocus />
-      </div>
+      <input id="palette-search" type="search" placeholder="Search by name or tag" autocomplete="off" autofocus />
+      <button class="close" type="button" aria-label="Close search" data-close-search>
+        <Xmark size={21} aria-hidden="true" focusable="false" />
+      </button>
     </div>
     <p class="sr-only" role="status" data-palette-status></p>
-    <div class="search-palette-results min-h-0 overflow-y-auto overscroll-contain" data-palette-content>
-      <section class="px-3 py-3 sm:px-4" aria-labelledby="palette-topics-title" data-palette-topics hidden>
-        <h3 id="palette-topics-title" class="mb-2 px-1 text-sm font-medium text-muted">Quick searches</h3>
-        <div class="flex flex-wrap gap-1.5">
+    <div class="matches" data-palette-content>
+      <section class="p-4 sm:p-5" aria-labelledby="palette-topics-title" data-palette-topics hidden>
+        <h3 id="palette-topics-title">Quick searches</h3>
+        <div class="flex flex-wrap gap-2">
           {quickTopics.map(({ tag, label }) => (
-            <button class="raised-button inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-paper px-2.5 text-sm font-semibold hover:border-accent hover:bg-accent-soft active:bg-accent/15" type="button" data-palette-topic={tag}>
-              <Tag size={16} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
+            <button class="active-filter" type="button" data-palette-topic={tag}>
+              <Tag size={16} aria-hidden="true" focusable="false" />
               {label}
             </button>
           ))}
         </div>
       </section>
-      <p class="px-4 py-5 text-sm text-muted" data-palette-empty hidden>No matching resources.</p>
-      <section class="p-2" aria-labelledby="palette-results-title" data-palette-result-section hidden>
-        <h3 id="palette-results-title" class="px-2 pt-1 pb-1.5 text-sm font-medium text-muted">Results</h3>
-        <ul class="space-y-0.5" aria-label="Matching resources" data-palette-results></ul>
+      <p class="p-5 text-muted" data-palette-empty hidden>No matching resources. Try a different name or tag.</p>
+      <section class="p-2.5" aria-labelledby="palette-results-title" data-palette-result-section hidden>
+        <h3 id="palette-results-title" class="px-2.5 pt-2">Results</h3>
+        <ul aria-label="Matching resources" data-palette-results></ul>
       </section>
     </div>
-    <div class="shrink-0 border-t border-line bg-paper p-2" data-palette-apply-area hidden>
-      <button class="raised-button inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-surface px-3 text-left text-sm font-semibold text-accent hover:bg-accent-soft active:bg-accent/15 disabled:cursor-default disabled:opacity-45" type="submit" data-palette-apply>
+    <div class="shrink-0 p-3 pt-0" data-palette-apply-area hidden>
+      <button class="primary-link w-full" type="submit" data-palette-apply>
         <span data-palette-apply-label>Show results</span>
-        <ChevronRight size={16} aria-hidden="true" focusable="false" />
+        <ArrowRight size={18} aria-hidden="true" focusable="false" />
       </button>
     </div>
-    <div class="hidden shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-xs text-muted sm:flex" aria-hidden="true">
-      <span class="inline-flex items-center gap-1.5"><kbd class="palette-key">↑</kbd><kbd class="palette-key">↓</kbd> Navigate</span>
-      <span class="inline-flex items-center gap-1.5"><kbd class="palette-key">Enter</kbd> Select</span>
-      <span class="inline-flex items-center gap-1.5"><kbd class="palette-key">Esc</kbd> Close</span>
+    <div class="shortcuts" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+      <span><kbd>Enter</kbd> Select</span>
+      <span><kbd>Esc</kbd> Close</span>
     </div>
   </form>
   <template data-palette-row>
     <li>
-      <a class="flex min-h-12 items-center gap-3 rounded-lg px-3 py-1.5 hover:bg-accent-soft active:bg-accent/15 focus-visible:bg-accent-soft focus-visible:outline-offset-[-2px]" data-palette-link>
-        <span class="grid aspect-[3/2] w-13 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-paper" aria-hidden="true">
-          <img class="size-full object-cover object-top" alt="" width="52" height="35" loading="lazy" decoding="async" data-palette-image hidden />
-          <Window size={18} class="text-muted" focusable="false" data-palette-image-fallback />
+      <a data-palette-link>
+        <span class="thumbnail" aria-hidden="true">
+          <img alt="" width="72" height="48" loading="lazy" decoding="async" data-palette-image hidden />
+          <Window size={20} focusable="false" data-palette-image-fallback />
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block truncate text-sm font-semibold" data-palette-name></span>
-          <span class="block truncate text-xs text-muted" data-palette-category></span>
+          <span class="block truncate font-semibold tracking-tight" data-palette-name></span>
+          <span class="block truncate text-sm text-muted" data-palette-category></span>
         </span>
         <ChevronRight size={17} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
       </a>
     </li>
   </template>
 </dialog>
+
+<style>
+  dialog {
+    --palette-gap: min(12dvh, 6rem);
+    position: fixed;
+    inset: calc(var(--palette-viewport-top, 0px) + var(--palette-gap)) 0 auto;
+    width: min(100% - 1.5rem, 37rem);
+    max-block-size: calc(var(--palette-viewport-height, 100dvh) - var(--palette-gap) - 1rem);
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    box-shadow: var(--panel-shadow);
+  }
+  dialog::backdrop { background: rgb(24 36 45 / 38%); backdrop-filter: blur(4px); }
+  :global(body:has(dialog[open])) { overflow: hidden; }
+  form { display: flex; flex-direction: column; max-block-size: inherit; }
+  .entry {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .75rem;
+    padding: .625rem .75rem .625rem 1.25rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  input { min-width: 0; flex: 1; min-height: 3rem; font-size: 1.125rem; letter-spacing: -.02em; }
+  input::placeholder { color: var(--color-muted); }
+  @media (forced-colors: none) {
+    .entry:has(input:focus-visible) {
+      border-color: var(--color-accent);
+      box-shadow: inset 0 -2px var(--color-accent);
+    }
+    input:focus-visible { outline: none; }
+  }
+  .close { display: grid; place-items: center; width: 2.75rem; aspect-ratio: 1; border-radius: 50%; color: var(--color-muted); cursor: pointer; }
+  .close:hover, a:hover, a:focus-visible { background: var(--color-accent-soft); }
+  h3 { margin-bottom: .75rem; font-size: .875rem; font-weight: 550; color: var(--color-muted); }
+  .matches { overflow-y: auto; overscroll-behavior: contain; }
+  a { display: flex; align-items: center; gap: 1rem; border-radius: .75rem; padding: .625rem; outline-offset: -2px; }
+  .thumbnail {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4.5rem;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: .5rem;
+    background: var(--color-paper);
+    color: var(--color-muted);
+  }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  .primary-link:disabled { opacity: .5; cursor: default; }
+  .shortcuts {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    padding: .875rem 1.25rem;
+    font-size: .8125rem;
+    color: var(--color-muted);
+    background: var(--color-paper);
+  }
+  .shortcuts span { display: flex; gap: .375rem; }
+  kbd { min-width: 1.4rem; padding-inline: .25rem; text-align: center; font: inherit; background: white; border: 1px solid var(--color-line); border-radius: .25rem; }
+  @media (width < 40rem), (height < 32rem) {
+    dialog { --palette-gap: max(.75rem, env(safe-area-inset-top)); }
+    .entry { padding: .375rem .5rem .375rem .875rem; gap: .5rem; }
+    input { font-size: 1rem; }
+    .shortcuts { display: none; }
+    .thumbnail { width: 3.75rem; }
+    a { gap: .75rem; }
+  }
+</style>

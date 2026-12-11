@@ -1,19 +1,53 @@
 ---
-import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
+import Github from 'reicon-astro/icons/Github.astro';
+import Plus from 'reicon-astro/icons/Plus.astro';
+import { repository } from '../lib/sponsors';
 
-const repository = 'https://github.com/Saikomantisu/inspirary';
+const gallery = import.meta.env.BASE_URL;
 ---
 
 <a class="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-surface focus:p-3" href="#main">Skip to content</a>
-<header class="border-b border-line">
-  <div class="shell flex min-h-16 items-center justify-between gap-4">
-    <a href={import.meta.env.BASE_URL} class="inline-flex min-h-11 items-center gap-2.5 rounded-sm text-lg font-semibold tracking-tight">
-      <img src={`${import.meta.env.BASE_URL}inspirary-logo.png`} alt="" width="28" height="28" class="shrink-0" />
-      Inspirary
-    </a>
-    <a class="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={`${repository}/blob/master/CONTRIBUTING.md`} target="_blank" rel="noopener">
-      Contribute <ArrowUpRightSquare size={16} aria-hidden="true" focusable="false" />
+<header class="shell">
+  <a href={gallery} class="brand">
+    <img src={`${gallery}inspirary-logo.png`} alt="" width="34" height="34" />
+    Inspirary
+  </a>
+  <nav aria-label="Main">
+    <a class="project-link" href={repository} target="_blank" rel="noopener">
+      <Github size={20} weight="Filled" aria-hidden="true" focusable="false" />
+      <span class="max-sm:sr-only">GitHub</span>
       <span class="sr-only">(opens in a new tab)</span>
     </a>
-  </div>
+    <a class="project-link" href={`${gallery}sponsor/`}>Sponsor</a>
+    <a class="primary-link" href={`${repository}/blob/master/CONTRIBUTING.md`} target="_blank" rel="noopener">
+      <Plus size={17} aria-hidden="true" focusable="false" /> Contribute
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  </nav>
 </header>
+
+<style>
+  header, nav, .brand, .project-link { display: flex; align-items: center; }
+  header { justify-content: space-between; min-height: 5.25rem; gap: 1rem; }
+  .brand { gap: .55rem; font-size: 1.625rem; letter-spacing: -.06em; font-weight: 680; }
+  nav { gap: clamp(1.25rem, 2.5vw, 2.5rem); font-size: .9375rem; font-weight: 580; }
+  .project-link { min-height: 2.75rem; gap: .45rem; }
+  .project-link:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: .25em; }
+
+  @media (width < 40rem) {
+    header { min-height: 4.25rem; gap: .5rem; }
+    .brand { font-size: 1.375rem; gap: .35rem; }
+    img { width: 1.75rem; }
+    nav { font-size: .875rem; gap: .875rem; }
+    nav .primary-link { min-height: 2.375rem; padding-inline: .8rem; gap: .25rem; }
+  }
+  @media (width < 30rem) {
+    .project-link:first-child { display: none; }
+  }
+  @media (width < 22rem) {
+    nav { gap: .625rem; font-size: .8125rem; }
+    nav .primary-link { padding-inline: .625rem; font-size: inherit; }
+    .brand { font-size: 1.2rem; }
+    img { width: 1.5rem; }
+  }
+</style>

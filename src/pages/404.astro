@@ -1,29 +1,45 @@
 ---
-import '@fontsource-variable/instrument-sans';
 import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
-import '../styles/global.css';
-import SiteFooter from '../components/SiteFooter.astro';
-import SiteHeader from '../components/SiteHeader.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
-    <title>Page not found | Inspirary</title>
-  </head>
-  <body class="flex min-h-dvh flex-col antialiased">
-    <SiteHeader />
-    <main class="shell py-16 sm:py-24" id="main" tabindex="-1">
-      <p class="text-sm font-semibold text-accent">404</p>
-      <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Page not found</h1>
-      <p class="mt-3 max-w-xl text-muted">This page doesn't exist or may have moved.</p>
-      <a class="mt-6 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={import.meta.env.BASE_URL}>
-        <ArrowLeft size={18} class="mr-2 shrink-0" aria-hidden="true" focusable="false" /> Back to gallery
-      </a>
-    </main>
-    <SiteFooter />
-  </body>
-</html>
+<SiteLayout title="Page not found | Inspirary">
+  <div class="missing">
+    <div class="cards" aria-hidden="true">
+      <span>4</span><span>0</span><span>4</span>
+    </div>
+    <h1><span class="sr-only">404 </span>Page not found</h1>
+    <p>This page doesn't exist or may have moved.</p>
+    <a class="primary-link" href={import.meta.env.BASE_URL}>
+      <ArrowLeft size={19} aria-hidden="true" focusable="false" /> Back to gallery
+    </a>
+  </div>
+</SiteLayout>
+
+<style>
+  .missing { text-align: center; padding-block: clamp(3rem, 7vw, 7rem) clamp(4rem, 8vw, 8rem); }
+  .cards {
+    display: flex;
+    justify-content: center;
+    color: #21382e;
+    font-size: clamp(4.5rem, 12vw, 9rem);
+    line-height: 1;
+    font-weight: 560;
+  }
+  .cards span {
+    display: grid;
+    place-items: center;
+    width: 1.08em;
+    height: 1.38em;
+    margin-inline: -.045em;
+    border: 1px solid rgb(24 36 45 / 20%);
+    border-radius: .08em;
+    box-shadow: -.025em .05em .1em rgb(24 36 45 / 16%);
+  }
+  .cards span:first-child { background: #d3c3ec; rotate: -15deg; }
+  .cards span:nth-child(2) { background: #ffa989; rotate: -3deg; translate: 0 -.14em; }
+  .cards span:last-child { background: var(--color-lime); rotate: 12deg; }
+  h1 { margin-top: 3.5rem; font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 580; letter-spacing: -.045em; word-spacing: .025em; line-height: 1.1; }
+  p { margin-block: .875rem 2rem; font-size: 1.0625rem; color: var(--color-muted); text-wrap: balance; }
+  .primary-link { min-height: 3rem; }
+</style>

@@ -1,21 +1,20 @@
 import { animate } from 'motion/mini';
+import { dailyPick } from '../lib/daily-pick';
 import { findResources, indexResource, normalize } from '../lib/resource-search';
 import { setupSearchPalette } from './search-palette';
 
 const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
-const queryField = form.querySelector<HTMLInputElement>('#resource-search')!;
+const queryField = document.querySelector<HTMLInputElement>('#resource-search')!;
 const active = form.querySelector<HTMLElement>('[data-active-filters]')!;
 const toggleFilters = form.querySelector<HTMLButtonElement>('[data-toggle-filters]')!;
 const filterOptions = form.querySelector<HTMLElement>('[data-filter-options]')!;
 const tagPicker = form.querySelector<HTMLDetailsElement>('[data-tag-picker]')!;
-const tagPanel = tagPicker.querySelector<HTMLElement>('.tag-panel')!;
 const tagSummary = tagPicker.querySelector<HTMLElement>('summary')!;
-const tagSummaryText = tagSummary.querySelector<HTMLElement>('[data-tag-summary]')!;
 const tagSearch = tagPicker.querySelector<HTMLInputElement>('[data-tag-search]')!;
 const noTags = tagPicker.querySelector<HTMLElement>('[data-no-tags]')!;
 const resultList = document.querySelector<HTMLElement>('[data-results]')!;
-const dailyPick = document.querySelector<HTMLElement>('[data-daily-pick]');
-const pickLink = dailyPick?.querySelector<HTMLAnchorElement>('[data-pick-link]');
+const pickBadge = document.querySelector<HTMLTimeElement>('[data-daily-pick]');
+const views = form.querySelector<HTMLElement>('[data-views]')!;
 const resultGroups = resultList.querySelectorAll<HTMLElement>('[data-result-list]');
 const main = document.querySelector<HTMLElement>('#main')!;
 const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]')!;
@@ -42,13 +41,14 @@ const clearFacet = {
 
 const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].map((element) => {
   const title = element.querySelector('[data-name]')?.textContent ?? '';
-  const description = element.dataset.description ?? '';
+  const description = element.querySelector('[data-description]')?.textContent ?? '';
   const tags = element.dataset.tags?.split(' ') ?? [];
   const link = element.querySelector<HTMLAnchorElement>('a')!;
   const preview = element.querySelector<HTMLImageElement>('.resource-preview img')?.getAttribute('src') ?? undefined;
   return { element, link, title, preview, category: element.dataset.category ?? '', tags, search: indexResource(title, description, tags) };
 });
 
+const previewCards = cards.filter((card) => card.preview);
 const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option]')];
 let announceTimer: number | undefined;
 let animation: ReturnType<typeof animate> | undefined;
@@ -63,6 +63,7 @@ function selectFacet(facet: Facet, value: string) {
 function restoreLocation() {
   const params = new URL(location.href).searchParams;
   queryField.value = params.get('q') ?? '';
+  setView(Boolean(history.state?.list));
   selectFacet('category', params.get('category') ?? '');
   selectFacet('tag', params.get('tag') ?? '');
   updateDirectory();
@@ -78,16 +79,32 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   const category = String(data.get('category') ?? '');
   const tag = String(data.get('tag') ?? '');
   const categoryLabel = categoryName(category);
-  const matchingCards = new Set(findResources(cards, query, category, tag));
-  const matches = matchingCards.size;
+  const matchingCards = findResources(cards, query, category, tag);
+  const matches = matchingCards.length;
   const hasFilters = Boolean(category || tag);
-  const featuredHref = query || hasFilters ? undefined : pickLink?.href;
+  const filtered = Boolean(query || hasFilters);
 
-  for (const card of cards) card.element.hidden = !matchingCards.has(card) || card.link.href === featuredHref;
+  form.toggleAttribute('data-filtered', filtered);
+  if (pickBadge) {
+    pickBadge.hidden = filtered;
+    if (!filtered) {
+      const { index, date } = dailyPick(previewCards.length);
+      const pick = previewCards[index];
+      if (pickBadge.dateTime !== date) {
+        pickBadge.dateTime = pickBadge.title = date;
+        pick.element.querySelector('[data-caption]')!.append(pickBadge);
+      }
+      matchingCards.splice(matchingCards.indexOf(pick), 1);
+      matchingCards.unshift(pick);
+    }
+  }
+
+  const visibleCards = new Set(matchingCards);
+  for (const card of cards) card.element.hidden = !visibleCards.has(card);
   for (const group of resultGroups) {
-    const ordered = [...matchingCards].map(({ element }) => element).filter((element) => element.parentElement === group && !element.hidden);
-    group.hidden = ordered.length === 0 && !(featuredHref && dailyPick && group.contains(dailyPick));
-    const visible = [...group.children].filter((element) => element.matches('[data-resource]:not([hidden])'));
+    const ordered = matchingCards.map(({ element }) => element).filter((element) => element.parentElement === group);
+    group.hidden = ordered.length === 0;
+    const visible = [...group.children].filter((element) => !element.hasAttribute('hidden'));
     if (ordered.some((element, index) => element !== visible[index])) group.append(...ordered);
   }
   for (const [facet, value, label] of [['category', category, categoryLabel], ['tag', tag, tag]] as const) {
@@ -96,9 +113,7 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
     button.querySelector<HTMLElement>('[data-filter-label]')!.textContent = label;
     button.setAttribute('aria-label', `Remove ${facet}: ${label}`);
   }
-  if (dailyPick) dailyPick.hidden = Boolean(query || hasFilters);
   active.hidden = !hasFilters;
-  tagSummaryText.textContent = tag ? `Tag: ${tag}` : 'Tags';
   empty.hidden = matches > 0;
   resultList.hidden = matches === 0;
   clearFilters.hidden = !hasFilters;
@@ -118,8 +133,8 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
       else url.searchParams.delete(key);
     }
     if (url.href !== location.href) {
-      if (historyMode === 'push') history.pushState(null, '', url);
-      else history.replaceState(null, '', url);
+      if (historyMode === 'push') history.pushState({ list: history.state?.list }, '', url);
+      else history.replaceState({ list: history.state?.list }, '', url);
     }
   }
 
@@ -135,6 +150,23 @@ function filterTags() {
   noTags.hidden = tagOptions.some((option) => !option.hidden);
 }
 
+const viewButtons = views.querySelectorAll<HTMLButtonElement>('[data-view]');
+function setView(list: boolean) {
+  resultList.toggleAttribute('data-list', list);
+  for (const button of viewButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === (list ? 'list' : 'grid')));
+  }
+}
+
+views.inert = false;
+for (const button of viewButtons) {
+  button.addEventListener('click', () => {
+    const list = button.dataset.view === 'list';
+    history.replaceState({ ...history.state, list }, '');
+    setView(list);
+  });
+}
+
 form.addEventListener('submit', (event) => event.preventDefault());
 queryField.addEventListener('input', () => updateDirectory('replace'));
 tagSearch.addEventListener('input', filterTags);
@@ -148,16 +180,8 @@ form.addEventListener('change', (event) => {
   updateDirectory('push');
 });
 
-function positionTagPanel() {
-  if (tagPicker.open) tagPicker.toggleAttribute('data-align-start', tagPicker.getBoundingClientRect().right < tagPanel.offsetWidth);
-}
-
-window.addEventListener('resize', positionTagPanel);
 tagPicker.addEventListener('toggle', () => {
-  if (tagPicker.open) {
-    positionTagPanel();
-    tagSearch.focus();
-  }
+  if (tagPicker.open) tagSearch.focus();
   else {
     tagSearch.value = '';
     filterTags();
@@ -242,7 +266,7 @@ backToTop.addEventListener('click', () => {
 resultList.addEventListener('click', (event) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (!(event.target instanceof Element)) return;
-  const card = event.target.closest<HTMLElement>('[data-resource], [data-daily-pick]');
+  const card = event.target.closest<HTMLElement>('.resource-link')?.closest<HTMLElement>('[data-resource]');
   if (!card) return;
   rememberGalleryCard(card);
 });
@@ -261,7 +285,7 @@ setupSearchPalette({
   apply(query) {
     queryField.value = query.trim();
     updateDirectory('push');
-    count.focus({ preventScroll: true });
+    (count.offsetWidth ? count : queryField).focus({ preventScroll: true });
     scrollToTop();
   },
   openResult(href, query) {
@@ -269,13 +293,13 @@ setupSearchPalette({
     if (!card) return;
     queryField.value = query.trim();
     updateDirectory('push');
-    const target = card.element.hidden && dailyPick && !dailyPick.hidden && href === pickLink?.href ? dailyPick : card.element;
-    const top = target.getBoundingClientRect().top + scrollY - 80;
-    rememberGalleryCard(target, Math.max(0, top));
+    const top = card.element.getBoundingClientRect().top + scrollY - 80;
+    rememberGalleryCard(card.element, Math.max(0, top));
   },
 });
 
 window.addEventListener('pageshow', () => {
+  restoreLocation();
   const saved = history.state?.galleryReturn;
   if (!saved) return;
   const card = document.getElementById(saved.id);
@@ -289,7 +313,10 @@ window.addEventListener('pageshow', () => {
 });
 
 window.addEventListener('popstate', restoreLocation);
-dailyPick?.addEventListener('pickchange', () => updateDirectory());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !pickBadge || pickBadge.hidden) return;
+  if (pickBadge.dateTime !== dailyPick(previewCards.length).date) updateDirectory();
+});
 reducedMotion.addEventListener('change', () => {
   animation?.cancel();
   filterReveal?.cancel();
