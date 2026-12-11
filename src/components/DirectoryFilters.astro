@@ -147,6 +147,9 @@ const { categories, tags, total } = Astro.props;
   .view-options::before { content: ''; height: 1.5rem; border-left: 1px solid var(--color-line); margin-right: .8rem; }
   .view-options button { width: 2.625rem; }
   .view-options button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent); }
+  @media (forced-colors: active) {
+    .choice:has(:checked), .view-options button[aria-pressed="true"] { border: 2px solid currentColor; }
+  }
   .summary, [data-active-filters] { flex-wrap: wrap; gap: .5rem; }
   .summary { margin-top: .875rem; gap: .625rem 1rem; }
   form:not([data-filtered]) .summary { display: none; }

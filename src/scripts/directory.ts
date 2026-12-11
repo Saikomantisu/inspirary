@@ -48,6 +48,9 @@ const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].m
   return { element, link, title, preview, category: element.dataset.category ?? '', tags, search: indexResource(title, description, tags) };
 });
 
+// The HTML puts the pick first. Search and rotation use the original collection order.
+const buildPickIndex = Number(resultList.dataset.pickIndex);
+if (buildPickIndex > 0) cards.splice(buildPickIndex, 0, cards.shift()!);
 const previewCards = cards.filter((card) => card.preview);
 const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option]')];
 let announceTimer: number | undefined;
@@ -158,6 +161,7 @@ function setView(list: boolean) {
   }
 }
 
+document.querySelector<HTMLElement>('[data-folder]')!.inert = false;
 views.inert = false;
 for (const button of viewButtons) {
   button.addEventListener('click', () => {

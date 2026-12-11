@@ -15,6 +15,7 @@ const resources = await Promise.all(collections.flatMap((category) => category.r
   .map(async (resource) => ({ resource, category, preview: await getGalleryPreview(category.id, resource.slug) }))));
 const screenshotResources = resources.filter(({ preview }) => preview);
 const pick = dailyPick(screenshotResources.length);
+if (pick.index > 0) screenshotResources.unshift(screenshotResources.splice(pick.index, 1)[0]);
 const textResources = resources.filter(({ preview }) => !preview);
 const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].sort();
 const quickTopics = [
@@ -34,7 +35,7 @@ const quickTopics = [
   </script>
   <div class="intro">
     <h1>Design inspiration,<br />filed by hand.</h1>
-    <div class="art"><LibraryFolder /></div>
+    <div class="art" data-folder inert><LibraryFolder /></div>
     <search>
       <label class="sr-only" for="resource-search">Search resources</label>
       <Search size={23} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
@@ -69,7 +70,7 @@ const quickTopics = [
         <button class="active-filter" type="button" data-clear="query" hidden>Clear search</button>
       </div>
     </div>
-    <div class="gallery" data-results>
+    <div class="gallery" data-results data-pick-index={pick.index}>
       {screenshotResources.length > 0 && (
         <ul class="previews" aria-label="Resources with screenshots" data-result-list>
           {screenshotResources.map(({ resource, category, preview }, index) => (
@@ -77,8 +78,8 @@ const quickTopics = [
               {...resource}
               category={category}
               preview={preview}
-              eager={index < 6 || index === pick.index}
-              pickDate={index === pick.index ? pick.date : undefined}
+              eager={index < 6}
+              pickDate={index === 0 ? pick.date : undefined}
             />
           ))}
         </ul>
@@ -164,7 +165,7 @@ const quickTopics = [
     position: fixed;
     z-index: 1;
     bottom: max(1rem, env(safe-area-inset-bottom));
-    right: max(1rem, env(safe-area-inset-right));
+    left: max(1rem, env(safe-area-inset-left));
     display: grid;
     place-items: center;
     width: 2.875rem;
