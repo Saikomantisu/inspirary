@@ -36,7 +36,9 @@ if (mode === 'restore') {
     }
   }
 } else if (mode === 'plan') {
-  const { pull_request: pr } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+  const { pull_request: pr } = JSON.parse(readFileSync(
+    // Actions resets GITHUB_EVENT_PATH for each step, so a workflow_run job passes its pull request here.
+    process.env.PREVIEW_EVENT_PATH || process.env.GITHUB_EVENT_PATH, 'utf8'));
   const head = pr.head.sha;
   // Read Git blobs as data. Only the base revision supplies executable code.
   git('fetch', '--depth=1', 'origin', head);
