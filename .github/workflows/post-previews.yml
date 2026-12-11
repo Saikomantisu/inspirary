@@ -1,0 +1,93 @@
+name: Post website previews
+
+# Runs trusted code from master after "Capture website previews" finishes on a pull request.
+# Nothing from the pull request is checked out or run here. The capture artifact is treated as
+# untrusted data: the PR number is checked against GitHub, the plan is rebuilt here, and only
+# WebP files named by that plan are used.
+on:
+  workflow_run:
+    workflows: [Capture website previews]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: post-website-previews-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  post:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-previews
+          path: ${{ runner.temp }}/untrusted
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - id: pr
+        name: Match the capture to an open pull request
+        uses: actions/github-script@v8
+        env:
+          UNTRUSTED_DIR: ${{ runner.temp }}/untrusted
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        with:
+          script: |
+            const { lstatSync, readFileSync, writeFileSync } = require('node:fs');
+            const file = process.env.UNTRUSTED_DIR + '/pr-number';
+            if (!lstatSync(file).isFile()) throw Error('Missing pull request number');
+            const text = readFileSync(file, 'utf8').trim();
+            if (!/^[1-9]\d{0,9}$/.test(text)) throw Error('Invalid pull request number');
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: Number(text) });
+            if (pr.head.sha !== process.env.HEAD_SHA || pr.base.ref !== context.payload.repository.default_branch) {
+              core.notice('The capture does not match the current state of this pull request.');
+              return;
+            }
+            const event = process.env.RUNNER_TEMP + '/pull-request-event.json';
+            writeFileSync(event, JSON.stringify({ pull_request: pr }));
+            core.setOutput('number', String(pr.number));
+            core.setOutput('base', pr.base.sha);
+            core.setOutput('event', event);
+      - name: Rebuild the plan with trusted code
+        if: steps.pr.outputs.number
+        env:
+          GITHUB_EVENT_PATH: ${{ steps.pr.outputs.event }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          BASE_SHA: ${{ steps.pr.outputs.base }}
+          UNTRUSTED_DIR: ${{ runner.temp }}/untrusted
+          TRUSTED_DIR: ${{ runner.temp }}/website-previews
+        run: |
+          git fetch --depth=1 origin "$BASE_SHA" "+refs/pull/$PR_NUMBER/head:refs/remotes/origin/pr-head"
+          node --import tsx scripts/preview-catalog.mjs plan "$TRUSTED_DIR"
+          for key in $(jq -r '.[] | select(.source == "capture") | .key' "$TRUSTED_DIR/plan.json"); do
+            [[ "$key" =~ ^[a-f0-9]{64}$ ]] || { echo "Invalid preview key"; exit 1; }
+            image="$UNTRUSTED_DIR/$key.webp"
+            if [ -f "$image" ] && [ ! -L "$image" ] && [ "$(stat -c %s "$image")" -le 20000000 ]; then
+              cp -- "$image" "$TRUSTED_DIR/$key.webp"
+            fi
+          done
+      - name: Save and comment the previews
+        if: steps.pr.outputs.number
+        uses: actions/github-script@v8
+        env:
+          PREVIEW_OUTPUT_DIR: ${{ runner.temp }}/website-previews
+          PR_EVENT: ${{ steps.pr.outputs.event }}
+        with:
+          script: |
+            const { pull_request } = JSON.parse(require('node:fs').readFileSync(process.env.PR_EVENT, 'utf8'));
+            await require('./scripts/comment-previews.cjs')({ github, context: { repo: context.repo, payload: { pull_request } } });
