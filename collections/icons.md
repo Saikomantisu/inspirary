@@ -28,7 +28,7 @@ A library of hand-drawn SVG icons in five styles: stroke, solid, duo-stroke, duo
 
 - **Tags:** icons, svg, figma, react, vue, svelte
 
-## [Reicon](https://reicon.dev/)
+## [Reicon](https://reicon.dev)
 
 A free, open source library of outline and filled SVG icons drawn on a 24 × 24 grid and licensed under MIT. Install it from npm for React, Vue, Angular, Svelte, Astro, Flutter, and other frameworks, or use its Figma plugin, VS Code extension, or MCP server for coding agents. A paid Pro tier adds more icons.
 
