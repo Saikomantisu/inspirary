@@ -94,7 +94,7 @@ const { quickTopics } = Astro.props;
     padding: .625rem .75rem .625rem 1.25rem;
     border-bottom: 1px solid var(--color-line);
   }
-  input { min-width: 0; flex: 1; min-height: 3rem; font-size: 1.125rem; letter-spacing: -.02em; }
+  input { min-width: 0; flex: 1; min-height: 3rem; font-size: .9375rem; letter-spacing: -.02em; }
   input::placeholder { color: var(--color-muted); }
   @media (forced-colors: none) {
     .entry:has(input:focus-visible) {
@@ -138,7 +138,7 @@ const { quickTopics } = Astro.props;
   @media (width < 40rem), (height < 32rem) {
     dialog { --palette-gap: max(.75rem, env(safe-area-inset-top)); }
     .entry { padding: .375rem .5rem .375rem .875rem; gap: .5rem; }
-    input { font-size: 1rem; }
+    input { font-size: 1rem; } /* iOS zooms the page when a focused input is under 16px */
     .shortcuts { display: none; }
     .thumbnail { width: 3.75rem; }
     a { gap: .75rem; }
