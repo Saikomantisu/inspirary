@@ -1,11 +1,8 @@
 ---
-import '@fontsource-variable/instrument-sans';
 import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
-import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
-import '../styles/global.css';
-import SiteFooter from '../components/SiteFooter.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SocialMeta from '../components/SocialMeta.astro';
+import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
+import Check from 'reicon-astro/icons/Check.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import { applyUrl, sponsors } from '../lib/sponsors';
 
 const price = `$${sponsors.pricePerMonth}`;
@@ -13,95 +10,162 @@ const total = sponsors.slots.length;
 const open = sponsors.openSlots;
 
 const included = [
-  'Your logo, product name, and a one-line tagline in a slot at the top of the gallery.',
-  'A direct link tagged with ref=inspirary, so visits show up in your own analytics.',
-  'Billed monthly. Cancel anytime and the slot stays yours until the end of the paid month.',
+  'Your logo, product name, and tagline above the gallery.',
+  'A direct link with ref=inspirary so you can track visits in your analytics.',
+  'Monthly billing. Cancel anytime and keep your slot until the end of the paid month.',
 ];
 
 const steps = [
   { title: 'Apply', text: 'Send your product name, link, logo, and tagline through the application form. It takes about two minutes.' },
-  { title: 'Review', text: 'We check that the product fits the gallery, usually within two days. Nothing is charged at this stage.' },
-  { title: 'Pay', text: `If it is a fit, you get a payment link for ${price} a month. If not, we let you know and that is the end of it.` },
-  { title: 'Go live', text: 'Your product appears in the next open slot as soon as the first payment goes through.' },
+  { title: 'Review', text: 'We check that your product fits the gallery, usually within two days. We let you know either way.' },
+  { title: 'Pay', text: `If we approve your product, we send you a payment link for ${price} a month.` },
+  { title: 'Go live', text: 'Your product appears in the next open slot as soon as your first payment goes through.' },
 ];
-
-const fits = ['UI kits and component libraries', 'Fonts, icons, and illustrations', 'Design and developer tools', 'Templates and courses for building products'];
-const pageTitle = 'Advertise on Inspirary';
-const pageDescription = `Show your product to designers and developers at the top of Inspirary for ${price} a month.`;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
-    <meta name="description" content={pageDescription} />
-    <title>{pageTitle}</title>
-    <SocialMeta title={pageTitle} description={pageDescription} />
-  </head>
-  <body class="flex min-h-dvh flex-col antialiased">
-    <SiteHeader />
-    <main class="shell pt-5 pb-14 sm:pt-8" id="main">
-      <a class="mb-3 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={import.meta.env.BASE_URL}>
-        <ArrowLeft size={18} class="mr-2 shrink-0" aria-hidden="true" focusable="false" /> Back to gallery
-      </a>
+<SiteLayout
+  title="Advertise on Inspirary"
+  description={`Show your product to designers and developers at the top of Inspirary for ${price} a month.`}
+>
+  <a class="back-link" href={import.meta.env.BASE_URL}>
+    <ArrowLeft size={18} aria-hidden="true" focusable="false" /> Back to gallery
+  </a>
 
-      <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-12">
-        <div class="min-w-0">
-          <h1 class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">Reach designers and developers building their next UI</h1>
-          <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-            Inspirary helps designers and developers find website and app references, component libraries, fonts, and icons for their projects.
-            There are {total} sponsor slots at the top of the directory, with one product per slot.
-          </p>
+  <div class="sponsorship">
+    <header>
+      <h1>Sponsor Inspirary</h1>
+      <p>Reach designers and developers as they browse website references, UI libraries, fonts, and icons. Each of the {total} sponsor slots at the top of the gallery links to one product.</p>
+    </header>
 
-          <h2 class="mt-9 text-lg font-semibold">How it works</h2>
-          <ol class="mt-3 grid gap-3 sm:grid-cols-2">
-            {steps.map(({ title, text }, index) => (
-              <li class="rounded-xl border border-line bg-surface p-4">
-                <p class="flex items-center gap-2.5 font-semibold">
-                  <span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-sm text-accent tabular-nums">{index + 1}</span>
-                  {title}
-                </p>
-                <p class="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-              </li>
-            ))}
-          </ol>
-
-          <h2 class="mt-9 text-lg font-semibold">What fits</h2>
-          <p class="mt-2 text-sm leading-relaxed text-muted">Products for people who design and build websites and apps, for example:</p>
-          <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
-            {fits.map((item) => <li>{item}</li>)}
-          </ul>
-          <p class="mt-3 text-sm leading-relaxed text-muted">We decline products that are unrelated to design or development, misleading, or adult, gambling, or get-rich-quick offers.</p>
-
-          <h2 class="mt-9 text-lg font-semibold">Ground rules</h2>
-          <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted">
-            <li>Sponsor slots are always labelled as sponsors.</li>
-            <li>Sponsoring never affects whether a resource is listed in the gallery or where it appears.</li>
-            <li>We can remove a sponsor at any time, for example if the product changes or turns out to be misleading. If we do, we refund the unused part of the month.</li>
-          </ul>
+    <aside aria-labelledby="pricing-heading">
+      <h2 id="pricing-heading">Sponsor slot</h2>
+      <div class="offer">
+        <div class="pricing">
+          <p><strong>{price}</strong> / month</p>
+          <div class="availability">
+            <div class="slots" aria-hidden="true">
+              {sponsors.slots.map((sponsor) => <span class:list={{ open: !sponsor }}></span>)}
+            </div>
+            {open > 0 ? `${open} of ${total} slots open` : 'All slots are taken'}
+          </div>
         </div>
-
-        <aside class="rounded-xl border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-6" aria-labelledby="pricing-heading">
-          <h2 id="pricing-heading" class="text-sm font-semibold text-muted">Sponsor slot</h2>
-          <p class="mt-1 flex items-baseline gap-1">
-            <span class="text-4xl font-semibold tracking-tight tabular-nums">{price}</span>
-            <span class="text-muted">/ month</span>
-          </p>
-          <p class:list={['mt-2 text-sm font-medium tabular-nums', open > 0 ? 'text-accent' : 'text-muted']}>
-            {open > 0 ? `${open} of ${total} slots open` : 'All slots are taken. Apply to join the waitlist.'}
-          </p>
-          <ul class="mt-4 space-y-2.5 border-t border-line pt-4 text-sm leading-relaxed text-muted">
-            {included.map((item) => <li>{item}</li>)}
-          </ul>
-          <a class="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-surface hover:underline hover:underline-offset-4" href={applyUrl}>
-            {open > 0 ? 'Apply for a slot' : 'Join the waitlist'} <ArrowUpRightSquare size={18} weight="Filled" aria-hidden="true" focusable="false" />
-          </a>
-          <p class="mt-2 text-xs leading-relaxed text-muted">You only pay after your product is approved. Applications are GitHub issues, so they are public.</p>
-        </aside>
+        <ul>
+          {included.map((item) => (
+            <li><Check size={19} class="shrink-0" aria-hidden="true" focusable="false" />{item}</li>
+          ))}
+        </ul>
+        <a class="primary-link" href={applyUrl}>
+          {open > 0 ? 'Apply for a slot' : 'Join the waitlist'} <ArrowUpRight size={19} aria-hidden="true" focusable="false" />
+        </a>
+        <p class="notice">You only pay after approval. Applications are public GitHub issues.</p>
       </div>
-    </main>
-    <SiteFooter />
-  </body>
-</html>
+    </aside>
+
+    <div class="terms">
+      <h2>How it works</h2>
+      <ol>
+        {steps.map(({ title, text }, index) => (
+          <li>
+            <span aria-hidden="true">{index + 1}</span>
+            <div><h3>{title}</h3><p>{text}</p></div>
+          </li>
+        ))}
+      </ol>
+
+      <h2>What fits</h2>
+      <p>We accept UI kits, component libraries, fonts, icons, illustrations, and other tools for designers and developers. Templates and courses for building websites and apps also fit.</p>
+      <p>We decline unrelated or misleading products, adult content, gambling, and get-rich-quick offers.</p>
+
+      <h2>Ground rules</h2>
+      <p>We label every sponsor. Sponsorship never affects which resources we list in the gallery or where they appear.</p>
+      <p>We can remove a sponsor at any time, for example if the product changes or turns out to be misleading. If we do, we refund the unused part of the month.</p>
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  .sponsorship {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(23rem, 1fr);
+    gap: 2.75rem clamp(3rem, 7vw, 7rem);
+    margin-block: 1rem clamp(4rem, 7vw, 7rem);
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+  h1, .terms h2, h3 { color: var(--color-ink); font-weight: 590; letter-spacing: -.04em; line-height: 1.1; }
+  h1 { font-size: clamp(3rem, 5vw, 4.5rem); letter-spacing: -.045em; word-spacing: .02em; }
+  header p { margin-top: 1.25rem; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); }
+  .terms h2 { border-top: 1px solid var(--color-line); padding-top: 2rem; font-size: 2rem; margin-bottom: 1.25rem; }
+  .terms h2:not(:first-child) { margin-top: 2.5rem; }
+  p + p { margin-top: 1rem; }
+  ol { display: grid; gap: 1.5rem; margin-top: 1.75rem; }
+  li { display: flex; gap: .875rem; }
+  ol span {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  h3 { font-size: 1.25rem; line-height: 1.8; letter-spacing: -.025em; }
+  li p { margin-top: .25rem; }
+  aside {
+    --inset: clamp(1.5rem, 2.5vw, 2.5rem);
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    color: var(--color-cream);
+  }
+  aside h2 {
+    width: fit-content;
+    padding: .85rem 3rem .25rem var(--inset);
+    background: var(--color-forest);
+    border-radius: 1rem 0 0;
+    clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 100%, 0 100%);
+    font-size: 1rem;
+    font-weight: 550;
+  }
+  .offer {
+    margin-top: -1px;
+    padding: var(--inset);
+    border-radius: 0 1.5rem 1.5rem;
+    background: var(--color-forest);
+    box-shadow: 0 4px 0 var(--color-accent);
+  }
+  .pricing { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem; }
+  strong { display: inline-block; font-size: 4rem; line-height: 1; font-weight: 560; letter-spacing: -.045em; margin-right: .125em; }
+  .availability { color: var(--color-lime); font-size: .875rem; font-weight: 560; }
+  .slots { display: flex; gap: 4px; margin-bottom: .5rem; }
+  .slots span { flex: 1; height: .75rem; border-radius: 3px; background: #49706a; }
+  .slots .open { background: var(--color-lime); }
+  ul { display: grid; gap: 1rem; padding-top: 1.75rem; margin-block: 1.75rem; border-top: 1px dashed #49706a; }
+  li :global(svg) { color: var(--color-lime); margin-top: .2rem; }
+  .primary-link { width: 100%; min-height: 3.125rem; font-size: 1rem; background: var(--color-lime); color: var(--color-forest); }
+  .primary-link:hover { background: var(--color-cream); }
+  .primary-link:focus-visible { outline-color: var(--color-cream); }
+  .notice { margin-top: 1rem; color: #c6d8cb; font-size: .875rem; text-align: center; text-wrap: balance; }
+
+  @media (width >= 58rem) and (height >= 41rem) {
+    aside { position: sticky; top: 2rem; }
+  }
+  @media (width < 58rem) {
+    .sponsorship { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; margin-top: 0; margin-inline: auto; max-width: 42rem; }
+    aside { grid-area: auto; }
+  }
+  @media (width < 36rem) {
+    h1 { font-size: clamp(2rem, 10.2vw, 3rem); }
+    .terms h2 { font-size: 1.75rem; }
+    header p { margin-top: .875rem; }
+    aside { --inset: 1.25rem; }
+    strong { font-size: 3.125rem; }
+    .pricing { gap: .75rem; }
+    ul { font-size: .9375rem; gap: .75rem; padding-top: 1.25rem; margin-block: 1.25rem; }
+  }
+  @media (width < 22rem) {
+    strong { font-size: 2.625rem; }
+    .pricing p, .availability { font-size: .8125rem; }
+  }
+</style>

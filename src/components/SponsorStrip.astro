@@ -1,36 +1,76 @@
 ---
-import Add from 'reicon-astro/icons/Add.astro';
+import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
 import { sponsors } from '../lib/sponsors';
 
-const sponsorPage = `${import.meta.env.BASE_URL}sponsor/`;
-const cardClass = 'sponsor-card flex h-full min-h-[4.5rem] min-w-0 items-center gap-3 rounded-xl px-3 py-2.5';
+const partners = sponsors.slots.filter((sponsor) => sponsor !== null);
 ---
 
-<section class="mb-6 sm:mb-8" aria-labelledby="sponsors-heading">
-  <h2 id="sponsors-heading" class="mb-2 text-xs font-semibold tracking-[0.08em] text-muted uppercase">Sponsors</h2>
-  <ul class="sponsor-row">
-    {sponsors.slots.map((sponsor, index) => (
-      <li class="min-w-0">
-        {sponsor ? (
-          <a class:list={[cardClass, 'border border-line bg-surface hover:border-accent']} href={sponsor.href} rel="sponsored noopener" title={sponsor.tagline}>
-            <img class="size-12 shrink-0 rounded-xl bg-white object-contain p-0.5" src={sponsor.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />
-            <span class="min-w-0">
-              <span class="block truncate text-sm font-semibold">{sponsor.name}</span>
-              <span class="line-clamp-2 text-xs leading-snug text-muted">{sponsor.tagline}</span>
-            </span>
-          </a>
-        ) : (
-          <a class:list={[cardClass, 'group border border-dashed border-muted/40 text-muted hover:border-accent hover:text-accent']} href={sponsorPage} aria-label={`Sponsor slot ${index + 1} is open, $${sponsors.pricePerMonth} a month`}>
-            <span class="grid size-12 shrink-0 place-items-center rounded-xl border border-dashed border-current">
-              <Add size={20} aria-hidden="true" focusable="false" />
-            </span>
-            <span class="min-w-0">
-              <span class="block text-sm font-semibold">Your product here</span>
-              <span class="block text-xs tabular-nums">${sponsors.pricePerMonth}/month</span>
-            </span>
-          </a>
-        )}
-      </li>
-    ))}
-  </ul>
+<section class:list={['sponsors', { compact: partners.length <= 1 }]} aria-label="Sponsors">
+  {partners.length > 0 && (
+    <>
+      <h2>Sponsored by</h2>
+      <ul>
+        {partners.map((sponsor) => (
+          <li>
+            <a class="partner" href={sponsor.href} rel="sponsored noopener">
+              <img src={sponsor.logo} alt="" width="40" height="40" />
+              <span class="caption">
+                <strong>{sponsor.name}</strong>
+                <span>{sponsor.tagline}</span>
+              </span>
+              <ArrowUpRight size={16} class="shrink-0" aria-hidden="true" focusable="false" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  {sponsors.openSlots > 0 && (
+    <a class="advertise" href={`${import.meta.env.BASE_URL}sponsor/`}>
+      Advertise for ${sponsors.pricePerMonth}/month <ArrowUpRight size={16} aria-hidden="true" focusable="false" />
+    </a>
+  )}
 </section>
+
+<style>
+  .sponsors {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: .25rem .75rem;
+    padding-block: .75rem;
+    border-block: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: .875rem;
+  }
+  h2, .advertise { flex: none; }
+  ul {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: .75rem;
+    flex: 1;
+  }
+  a { display: inline-flex; min-height: 2.75rem; align-items: center; vertical-align: middle; }
+  .partner { gap: .7rem; }
+  .partner img { flex: none; width: 2.5rem; aspect-ratio: 1; object-fit: contain; border-radius: .6rem; }
+  .caption { overflow-wrap: anywhere; line-height: 1.35; }
+  strong { display: block; font-size: 1rem; color: var(--color-ink); }
+  .advertise { grid-column: 2; margin-inline-start: auto; gap: .3rem; font-weight: 550; color: var(--color-accent); }
+  a:hover strong, .advertise:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+  @media (width >= 52rem) {
+    li:only-child .caption { display: flex; align-items: baseline; gap: .75rem; }
+  }
+  @media (width >= 40rem) {
+    .compact { display: flex; gap: 1.5rem; }
+  }
+  @media (width < 40rem) {
+    .sponsors { font-size: .8125rem; padding-block: .5rem .85rem; }
+    .advertise { min-height: 2rem; }
+    .partner { gap: .5rem; }
+    .partner img { width: 2.25rem; }
+    strong { font-size: .9375rem; }
+  }
+</style>

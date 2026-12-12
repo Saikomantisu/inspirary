@@ -1,104 +1,225 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import '@fontsource-variable/instrument-sans';
-import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
-import ArrowUpRightSquare from 'reicon-astro/icons/ArrowUpRightSquare.astro';
-import '../../../styles/global.css';
 import { Image } from 'astro:assets';
-import SiteFooter from '../../../components/SiteFooter.astro';
-import SiteHeader from '../../../components/SiteHeader.astro';
-import SocialMeta from '../../../components/SocialMeta.astro';
+import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
+import ArrowRight from 'reicon-astro/icons/ArrowRight.astro';
+import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
+import FolderOpen from 'reicon-astro/icons/FolderOpen.astro';
+import SearchZoomIn from 'reicon-astro/icons/SearchZoomIn.astro';
+import ResourceCard from '../../../components/ResourceCard.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { collections } from '../../../lib/collections';
-import { getOgPreview, getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
+import { getGalleryPreview, getOgPreview, getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
 
-export const getStaticPaths = (() => collections.flatMap(({ id, name, resources }) =>
-  resources.map((resource) => ({
-    params: { category: id, slug: resource.slug },
-    props: { resource, categoryName: name, preview: getResourcePreview(id, resource.slug) },
+export const getStaticPaths = (() => collections.flatMap((category) =>
+  category.resources.map((resource) => ({
+    params: { category: category.id, slug: resource.slug },
+    props: { resource, category },
   })),
 )) satisfies GetStaticPaths;
 
-const { resource, categoryName, preview } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
-const pageTitle = `${resource.name} · Inspirary`;
+const { resource, category } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+const gallery = import.meta.env.BASE_URL;
+const domain = new URL(resource.url).hostname.replace(/^www\./, '');
+const collectionUrl = `${gallery}?category=${encodeURIComponent(category.id)}`;
+const preview = getResourcePreview(category.id, resource.slug);
 const ogPreview = preview ? await getOgPreview(preview) : undefined;
+const current = category.resources.findIndex(({ slug }) => slug === resource.slug);
+const others = [...category.resources.slice(current + 1), ...category.resources.slice(0, current)];
+const related = await Promise.all(others
+  .filter(({ slug }) => getResourcePreview(category.id, slug))
+  .slice(0, 3)
+  .map(async (item) => ({ item, preview: await getGalleryPreview(category.id, item.slug) })));
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
-    <meta name="description" content={resource.descriptionText} />
-    <title>{pageTitle}</title>
-    <SocialMeta
-      title={pageTitle}
-      description={resource.descriptionText}
-      image={ogPreview?.src}
-      imageAlt={ogPreview ? `Screenshot of ${resource.name}` : undefined}
-      imageWidth={ogPreview?.width}
-      imageHeight={ogPreview?.height}
-      imageType={ogPreview?.type}
-    />
-  </head>
-  <body class="flex min-h-dvh flex-col antialiased">
-    <SiteHeader />
-    <main class="shell resource-page pt-5 pb-14 sm:pt-8" id="main">
-      <a class="mb-3 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-accent hover:underline hover:underline-offset-4" href={import.meta.env.BASE_URL} data-back-to-gallery>
-        <ArrowLeft size={18} class="mr-2 shrink-0" aria-hidden="true" focusable="false" /> Back to gallery
+<SiteLayout
+  title={`${resource.name} · Inspirary`}
+  description={resource.descriptionText}
+  image={ogPreview?.src}
+  imageAlt={ogPreview && `Screenshot of ${resource.name}`}
+  imageWidth={ogPreview?.width}
+  imageHeight={ogPreview?.height}
+  imageType={ogPreview?.type}
+  class="resource-page"
+>
+  <a class="back-link" href={gallery} data-back-to-gallery>
+    <ArrowLeft size={18} aria-hidden="true" focusable="false" /> Back to gallery
+  </a>
+  <article class:list={{ 'has-preview': preview }}>
+    <header>
+      <a class="category" href={collectionUrl}>
+        <FolderOpen size={19} aria-hidden="true" focusable="false" />
+        {category.name}
       </a>
-      <article>
-        <header class="mb-4 flex flex-wrap items-end justify-between gap-x-5 gap-y-3 sm:mb-6">
-          <div class="min-w-0">
-            <p class="mb-1 text-sm font-medium text-muted">{categoryName}</p>
-            <h1 class="min-w-0 text-3xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-4xl">{resource.name}</h1>
-          </div>
-          <a class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-surface hover:underline hover:underline-offset-4" href={resource.url} target="_blank" rel="noopener">
-            Visit website <ArrowUpRightSquare size={18} weight="Filled" aria-hidden="true" focusable="false" />
-            <span class="sr-only">(opens in a new tab)</span>
-          </a>
-        </header>
-        <div class:list={['grid items-start gap-5 lg:gap-8', { 'lg:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]': preview }]}>
-          {preview && (
-            <a href={preview.src} class="resource-preview block min-w-0 cursor-zoom-in" aria-label={`Open full-resolution screenshot of ${resource.name}`}>
-              <Image
-                {...previewImageOptions(preview)}
-                alt={`Screenshot of ${resource.name}`}
-                sizes="(min-width: 84rem) 54rem, (min-width: 64rem) 65vw, 92vw"
-                loading="eager"
-                decoding="async"
-              />
-            </a>
-          )}
-          <div class="min-w-0 max-w-prose">
-            <div class="description text-base leading-relaxed text-muted wrap-anywhere" set:html={resource.descriptionHtml} />
-            <ul class="mt-4 flex flex-wrap gap-x-2 gap-y-1" aria-label="Tags">
-              {resource.tags.map((tag) => (
-                <li>
-                  <a class="inline-flex min-h-11 items-center rounded-full bg-accent-soft px-3 text-sm text-accent hover:underline" href={`${import.meta.env.BASE_URL}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </article>
-    </main>
-    <SiteFooter />
-  </body>
-</html>
-
-<script>
-  const back = document.querySelector<HTMLAnchorElement>('[data-back-to-gallery]');
-  if (back && document.referrer) {
-    const referrer = new URL(document.referrer);
-    const gallery = new URL(back.href);
-    if (referrer.origin === gallery.origin && referrer.pathname === gallery.pathname) {
-      back.href = referrer.href;
-      back.addEventListener('click', (event) => {
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length <= 1) return;
-        event.preventDefault();
-        history.back();
-      });
+      <h1>{resource.name}</h1>
+    </header>
+    {preview && (
+      <a href={preview.src} class="screenshot" aria-label={`Open full-resolution screenshot of ${resource.name} at ${domain}`}>
+        <span class="domain">{domain}</span>
+        <span class="image">
+          <Image
+            {...previewImageOptions(preview)}
+            alt={`Screenshot of ${resource.name}`}
+            sizes="(min-width: 86rem) 46rem, (min-width: 60rem) 53vw, 91vw"
+            loading="eager"
+            decoding="async"
+          />
+          <span class="zoom"><SearchZoomIn size={22} aria-hidden="true" focusable="false" /></span>
+        </span>
+      </a>
+    )}
+    <div class="info">
+      <div class="description" set:html={resource.descriptionHtml} />
+      <a class="primary-link" href={resource.url} target="_blank" rel="noopener">
+        Visit website <ArrowUpRight size={19} aria-hidden="true" focusable="false" />
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+      <ul class="tags" aria-label="Tags">
+        {resource.tags.map((tag) => (
+          <li>
+            <a href={`${gallery}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section aria-labelledby="related-heading">
+      <div class="more">
+        <h2 id="related-heading">More in {category.name.toLowerCase()}</h2>
+        {others.length > related.length && (
+          <a class="category" href={collectionUrl}>View all {category.resources.length} <ArrowRight size={17} aria-hidden="true" focusable="false" /></a>
+        )}
+      </div>
+      <ul class="suggestions">
+        {related.map(({ item, preview }) => <ResourceCard {...item} category={category} preview={preview} />)}
+      </ul>
+    </section>
+  )}
+  <script>
+    const back = document.querySelector<HTMLAnchorElement>('[data-back-to-gallery]');
+    if (back && document.referrer) {
+      const referrer = new URL(document.referrer);
+      const gallery = new URL(back.href);
+      if (referrer.origin === gallery.origin && referrer.pathname === gallery.pathname) {
+        back.href = referrer.href;
+        back.addEventListener('click', (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length <= 1) return;
+          event.preventDefault();
+          history.back();
+        });
+      }
     }
+  </script>
+</SiteLayout>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    gap: 1.25rem clamp(2rem, 5vw, 5rem);
+    margin-block: 1rem clamp(3rem, 6vw, 6rem);
+    overflow-wrap: anywhere;
   }
-</script>
+  header { align-self: end; }
+  .category {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    font-size: .9375rem;
+    font-weight: 570;
+    color: var(--color-accent);
+  }
+  .category:hover { text-decoration: underline; text-underline-offset: .2em; }
+  h1 {
+    margin-top: .5rem;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -.047em;
+    text-wrap: balance;
+  }
+  .description { font-size: 1.0625rem; line-height: 1.62; color: var(--color-muted); }
+  .description :global(a) { color: var(--color-accent); text-decoration: underline; text-underline-offset: .16em; }
+  .description :global(p + p) { margin-top: .55rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.5rem; }
+  .tags a {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: .25rem .8rem;
+    border-radius: 2rem;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    font-size: .875rem;
+    font-weight: 520;
+  }
+  .tags a:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .primary-link { margin-top: 1.5rem; min-height: 3rem; padding-inline: 1.5rem; font-size: 1rem; }
+  .screenshot {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    min-width: 0;
+    cursor: zoom-in;
+    color: var(--color-accent);
+    border-radius: .75rem;
+  }
+  .domain {
+    display: block;
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    padding: .625rem 2.25rem .25rem 1.15rem;
+    border-radius: .75rem 0 0;
+    background: var(--color-accent-soft);
+    font-size: .875rem;
+    font-weight: 600;
+    clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 100%, 0 100%);
+  }
+  .image {
+    position: relative;
+    display: block;
+    margin-top: -1px;
+    padding: clamp(.5rem, 1vw, .875rem);
+    border-radius: 0 1.25rem 1.25rem;
+    background: var(--color-accent-soft);
+    box-shadow: 0 2px 0 var(--color-line);
+  }
+  img { width: 100%; height: auto; border-radius: .625rem; }
+  .zoom {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: var(--panel-shadow);
+    background: var(--color-surface);
+  }
+  .screenshot:is(:hover, :focus-visible) .zoom { background: var(--color-accent); color: var(--color-surface); }
+  article:not(.has-preview) { grid-template-columns: 1fr 1.2fr; }
+  article:not(.has-preview) header { align-self: start; }
+  section { padding-block: 2rem 5rem; border-top: 1px solid var(--color-line); }
+  .more { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; gap: 1rem; }
+  h2 { font-size: clamp(1.6rem, 2.4vw, 2.25rem); font-weight: 580; line-height: 1.1; letter-spacing: -.04em; }
+  .more a { flex-shrink: 0; }
+  .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+
+  @media (width < 60rem) {
+    article, article:not(.has-preview) { grid-template-columns: 1fr; margin-top: 0; }
+    .screenshot { grid-area: auto; }
+    .info { max-width: 65ch; }
+    .suggestions { gap: 1rem; }
+  }
+  @media (width < 45rem) {
+    .suggestions { grid-template-columns: 1fr; gap: 1.75rem; }
+    .zoom { bottom: .875rem; right: .875rem; }
+    .description { font-size: 1rem; }
+    .more a { gap: .25rem; font-size: .875rem; }
+    .tags a { min-height: 2.75rem; }
+    .primary-link { width: 100%; }
+  }
+</style>

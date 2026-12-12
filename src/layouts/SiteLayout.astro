@@ -1,0 +1,39 @@
+---
+import type { ComponentProps } from 'astro/types';
+import '@fontsource-variable/instrument-sans';
+import '../styles/global.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SocialMeta from '../components/SocialMeta.astro';
+
+interface Props extends Partial<ComponentProps<typeof SocialMeta>> {
+  title: string;
+  class?: string;
+}
+
+const { title, description, class: pageClass, ...image } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href={`${import.meta.env.BASE_URL}inspirary-logo.png`} />
+    <title>{title}</title>
+    {description && (
+      <>
+        <meta name="description" content={description} />
+        <SocialMeta title={title} description={description} {...image} />
+      </>
+    )}
+  </head>
+  <body class="flex min-h-dvh flex-col antialiased">
+    <SiteHeader />
+    <main class:list={['shell', pageClass]} id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <slot name="overlays" />
+  </body>
+</html>

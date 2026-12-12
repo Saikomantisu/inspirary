@@ -1,99 +1,190 @@
 ---
 import ChevronDown from 'reicon-astro/icons/ChevronDown.astro';
 import CloseCircle from 'reicon-astro/icons/CloseCircle.astro';
-import Gallery from 'reicon-astro/icons/Gallery.astro';
-import Image from 'reicon-astro/icons/Image.astro';
-import Layout from 'reicon-astro/icons/Layout.astro';
-import Mobile from 'reicon-astro/icons/Mobile.astro';
-import Search3 from 'reicon-astro/icons/Search3.astro';
-import Star from 'reicon-astro/icons/Star.astro';
-import Text from 'reicon-astro/icons/Text.astro';
+import Grid from 'reicon-astro/icons/Grid.astro';
+import List from 'reicon-astro/icons/List3.astro';
+import Tag from 'reicon-astro/icons/Tag.astro';
 import Tuning2 from 'reicon-astro/icons/Tuning2.astro';
-import Widget from 'reicon-astro/icons/Widget.astro';
-import Window from 'reicon-astro/icons/Window.astro';
 
 interface Props {
   categories: { id: string; name: string }[];
   tags: string[];
+  total: number;
 }
 
-const { categories, tags } = Astro.props;
-const categoryIcons = new Map([
-  ['', Gallery],
-  ['full-websites', Window],
-  ['landing-pages', Layout],
-  ['app-interfaces', Mobile],
-  ['components-and-patterns', Widget],
-  ['typography', Text],
-  ['icons', Star],
-  ['images', Image],
-]);
+const { categories, tags, total } = Astro.props;
 ---
 
-<!-- Search input and button patterns adapted from David UI's MIT-licensed HTML components. -->
-<form class="mb-2 md:mb-3" data-filters role="search" aria-label="Resource directory">
-  <label class="sr-only" for="resource-search">Search resources</label>
-  <div class="flex min-w-0 flex-1 items-stretch gap-2">
-    <div class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface pr-1.5 pl-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent">
-      <Search3 size={19} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
-      <input class="min-h-12 min-w-0 flex-1 placeholder:text-muted" id="resource-search" type="search" name="q" placeholder="Try pricing + React" autocomplete="off" />
-      <button class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg px-1.5 text-muted hover:bg-accent-soft hover:text-accent" type="button" aria-label="Open command search" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
-        <kbd class="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line bg-paper px-1.5 font-sans text-xs font-semibold" data-search-modifier aria-hidden="true">Ctrl</kbd>
-        <kbd class="inline-grid size-6 place-items-center rounded-md border border-line bg-paper font-sans text-xs font-semibold" aria-hidden="true">K</kbd>
+<form id="directory" data-filters aria-label="Filter resources">
+  <div class="toolbar">
+    <button class="control toggle" type="button" data-toggle-filters aria-controls="filter-options" aria-expanded="false">
+      <Tuning2 size={18} aria-hidden="true" focusable="false" /> Filters
+    </button>
+    <div class="filter-options" id="filter-options" data-filter-options>
+      <fieldset>
+        <legend class="sr-only">Collections</legend>
+        {[{ id: '', name: 'All' }, ...categories].map(({ id, name }) => (
+          <label class="choice">
+            <input class="sr-only" type="radio" name="category" value={id} checked={!id} />
+            {name}
+            {!id && <span aria-hidden="true">{total}</span>}
+          </label>
+        ))}
+      </fieldset>
+      <details data-tag-picker>
+        <summary class="control tag-summary">
+          <Tag size={17} aria-hidden="true" focusable="false" />
+          <span>Tags</span>
+          <ChevronDown size={13} class="tag-chevron" aria-hidden="true" focusable="false" />
+        </summary>
+        <div class="tag-panel">
+          <label class="mb-2 block text-sm font-semibold" for="tag-search">Find a tag</label>
+          <input class="mb-2 min-h-11 w-full rounded-lg border border-line px-2.5" type="search" id="tag-search" data-tag-search autocomplete="off" />
+          <fieldset class="max-h-56 overflow-auto overscroll-contain">
+            <legend class="sr-only">Tag</legend>
+            <label>
+              <input type="radio" name="tag" value="" checked /> Any tag
+            </label>
+            {tags.map((tag) => (
+              <label data-tag-option>
+                <input type="radio" name="tag" value={tag} /> {tag}
+              </label>
+            ))}
+          </fieldset>
+          <p class="px-2 text-sm text-muted" data-no-tags hidden>No matching tags.</p>
+        </div>
+      </details>
+    </div>
+    <div class="view-options" role="group" aria-label="Gallery view" data-views inert>
+      <button type="button" data-view="grid" title="Grid view" aria-label="Grid view" aria-pressed="true">
+        <Grid size={19} aria-hidden="true" focusable="false" />
+      </button>
+      <button type="button" data-view="list" title="List view" aria-label="List view" aria-pressed="false">
+        <List size={19} aria-hidden="true" focusable="false" />
       </button>
     </div>
-    <button class="inline-grid min-w-12 shrink-0 cursor-pointer place-items-center rounded-xl border border-line bg-surface text-accent hover:border-accent aria-expanded:bg-accent-soft md:hidden" type="button" data-toggle-filters aria-label="Filters" aria-controls="filter-options" aria-expanded="false">
-      <Tuning2 size={20} weight="Filled" aria-hidden="true" focusable="false" />
-    </button>
   </div>
-  <fieldset class="filter-options mt-2 flex min-w-0 flex-wrap items-start gap-1.5" id="filter-options" data-filter-options>
-    <legend class="sr-only">Categories and tags</legend>
-    {[{ id: '', name: 'All' }, ...categories].map(({ id, name }) => {
-      const Icon = categoryIcons.get(id) ?? Gallery;
-      return (
-        <label class="filter-choice inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-sm font-medium hover:border-accent">
-          <input class="sr-only" type="radio" name="category" value={id} checked={!id} />
-          <Icon size={16} class="shrink-0" aria-hidden="true" focusable="false" />
-          {name}
-        </label>
-      );
-    })}
-    <details class="relative max-w-full" data-tag-picker>
-      <summary class="tag-summary flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium hover:border-accent">
-        <span data-tag-summary>Tags</span>
-        <ChevronDown size={16} class="tag-chevron shrink-0 text-accent" aria-hidden="true" focusable="false" />
-      </summary>
-      <div class="tag-panel mt-2 w-72 max-w-full rounded-xl border border-line bg-surface p-3 shadow-sm md:absolute md:right-0 md:z-10 md:max-w-none">
-        <label class="mb-1 block text-sm font-semibold" for="tag-search">Find a tag</label>
-        <input class="mb-2 min-h-11 w-full rounded-lg border border-line px-2.5" type="search" id="tag-search" data-tag-search autocomplete="off" />
-        <fieldset class="max-h-56 overflow-auto">
-          <legend class="sr-only">Tag</legend>
-          <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-accent-soft">
-            <input class="accent-accent" type="radio" name="tag" value="" checked /> Any tag
-          </label>
-          {tags.map((tag) => (
-            <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-accent-soft" data-tag-option>
-              <input class="accent-accent" type="radio" name="tag" value={tag} /> {tag}
-            </label>
-          ))}
-        </fieldset>
-        <p class="px-2 text-sm text-muted" data-no-tags hidden>No matching tags.</p>
-      </div>
-    </details>
-  </fieldset>
-
-  <div class="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters" data-active-filters hidden>
-    {['category', 'tag'].map((facet) => (
-      <button class="active-filter raised-button max-w-full" type="button" data-clear={facet} hidden>
-        <span class="truncate" data-filter-label></span>
-        <CloseCircle size={17} weight="Filled" class="shrink-0" aria-hidden="true" focusable="false" />
-      </button>
-    ))}
+  <div class="summary">
+    <p class="text-sm tabular-nums text-muted" tabindex="-1" data-result-count>{total} resources</p>
+    <div aria-label="Active filters" data-active-filters hidden>
+      {['category', 'tag'].map((facet) => (
+        <button class="active-filter" type="button" data-clear={facet} hidden>
+          <span class="truncate" data-filter-label></span>
+          <CloseCircle size={16} weight="Filled" class="shrink-0" aria-hidden="true" focusable="false" />
+        </button>
+      ))}
+    </div>
   </div>
+  <p class="sr-only" role="status" data-result-status></p>
 </form>
 
 <style>
-  @media (width >= 48rem) {
-    details[data-align-start] .tag-panel { inset-inline: 0 auto; }
+  form { margin-block: 1.5rem; }
+  .toolbar, .filter-options, .filter-options > fieldset, .view-options, .summary, [data-active-filters] {
+    display: flex;
+    align-items: center;
+  }
+  .toolbar { gap: 1rem; }
+  .filter-options { justify-content: space-between; flex: 1; gap: .75rem; }
+  .filter-options > fieldset { flex-wrap: wrap; gap: .25rem; }
+  .choice, .control, .view-options button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.625rem;
+    cursor: pointer;
+    gap: .45rem;
+    font-size: .9375rem;
+    font-weight: 550;
+    letter-spacing: -.02em;
+    color: var(--color-muted);
+    border-radius: 2rem;
+  }
+  .choice { padding-inline: clamp(.625rem, .95vw, 1rem); }
+  .choice:first-of-type { min-width: 4rem; }
+  .choice span { font-size: .75rem; font-variant-numeric: tabular-nums; }
+  form[data-filtered] .choice span { display: none; }
+  .choice:hover, .control:hover, .view-options button:hover { background: var(--color-accent-soft); color: var(--color-accent); }
+  .choice:has(:checked) { background: var(--color-accent); color: white; }
+  .choice:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .control { padding-inline: .9rem; border: 1px solid var(--color-line); color: var(--color-ink); }
+  .toggle { display: none; }
+  .control[aria-expanded="true"], details[open] summary, details:has([data-tag-option] :checked) summary {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  details { position: relative; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] .tag-chevron { transform: rotate(180deg); }
+  .tag-panel {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + .5rem);
+    right: 0;
+    width: 18rem;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    box-shadow: var(--panel-shadow);
+  }
+  .tag-panel label:has(input) {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    min-height: 2.75rem;
+    padding-inline: .625rem;
+    border-radius: .5rem;
+    cursor: pointer;
+    font-size: .9375rem;
+  }
+  .tag-panel label:has(input):hover { background: var(--color-accent-soft); }
+  .tag-panel input { accent-color: var(--color-accent); }
+  .view-options { margin-left: auto; flex: none; gap: .125rem; }
+  .view-options[inert] { visibility: hidden; }
+  .view-options::before { content: ''; height: 1.5rem; border-left: 1px solid var(--color-line); margin-right: .8rem; }
+  .view-options button { width: 2.625rem; }
+  .view-options button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent); }
+  @media (forced-colors: active) {
+    .choice:has(:checked), .view-options button[aria-pressed="true"] { border: 2px solid currentColor; }
+  }
+  .summary, [data-active-filters] { flex-wrap: wrap; gap: .5rem; }
+  .summary { margin-top: .875rem; gap: .625rem 1rem; }
+  form:not([data-filtered]) .summary { display: none; }
+
+  @media (width >= 64rem) and (height < 58rem) {
+    form { margin-block: 1.125rem; }
+  }
+  @media (width < 80rem) {
+    .choice { padding-inline: .6rem; font-size: .875rem; }
+    .toolbar { gap: .625rem; }
+    .view-options::before { margin-right: .45rem; }
+  }
+  @media (width < 72rem) {
+    form { position: relative; margin-block: 1rem; }
+    .toolbar { flex-wrap: wrap; }
+    .toggle { display: flex; }
+    .filter-options:not([data-open]), .view-options::before { display: none; }
+    .filter-options { order: 1; flex: 1 0 100%; align-items: start; }
+    .choice { min-height: 2.75rem; padding-inline: .875rem; background: var(--color-surface); }
+    form:not([data-filtered]) .summary {
+      display: flex;
+      position: absolute;
+      top: .65rem;
+      left: 7rem;
+      margin: 0;
+    }
+  }
+  @media (width < 40rem) {
+    .filter-options { flex-direction: column; align-items: stretch; }
+    .filter-options > fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .375rem; }
+    .choice { border-radius: .625rem; padding-inline: .5rem; text-align: center; line-height: 1.2; }
+    summary.control { width: 100%; border-radius: .625rem; }
+    .tag-panel { position: static; width: 100%; margin-top: .5rem; box-shadow: none; }
+  }
+  @media (width < 23rem) {
+    form:not([data-filtered]) .summary { display: none; }
   }
 </style>

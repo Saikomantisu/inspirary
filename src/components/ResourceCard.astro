@@ -1,7 +1,7 @@
 ---
-import ChevronRight from 'reicon-astro/icons/ChevronRight.astro';
+import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
+import Star from 'reicon-astro/icons/Star.astro';
 import Window from 'reicon-astro/icons/Window.astro';
-import ResourcePreview from './ResourcePreview.astro';
 
 interface Props {
   name: string;
@@ -12,41 +12,137 @@ interface Props {
   category: { id: string; name: string };
   preview?: { src: string; srcset: string };
   eager?: boolean;
-  hidden?: boolean;
+  pickDate?: string;
 }
 
-const { name, slug, url, descriptionText, tags, category, preview, eager } = Astro.props;
+const { name, slug, url, descriptionText, tags, category, preview, eager, pickDate } = Astro.props;
 const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
 const cardId = `resource-${category.id}-${slug}`;
 ---
 
-<li id={cardId} class:list={['min-w-0', { 'resource-card': preview }]} hidden={Astro.props.hidden} data-resource data-category={category.id} data-description={descriptionText} data-tags={tags.join(' ')}>
-  {preview ? (
-    <a class="group resource-link block rounded-xl border border-line bg-surface hover:border-accent" href={href}>
-      <ResourcePreview src={preview.src} srcset={preview.srcset} eager={eager} />
-      <div class="flex min-h-12 items-center justify-between gap-3 px-3 py-2 sm:px-4">
-        <h3 class="text-base leading-snug font-semibold wrap-anywhere group-hover:text-accent" data-name>{name}</h3>
-        <ChevronRight size={16} class="shrink-0 text-muted group-hover:text-accent" aria-hidden="true" focusable="false" />
+<li id={cardId} class:list={['resource-card', { compact: !preview }]} data-resource data-category={category.id} data-tags={tags.join(' ')}>
+  <a class="resource-link" href={href}>
+    <div class="resource-preview">
+      {preview ? (
+        <img
+          src={preview.src}
+          srcset={preview.srcset}
+          sizes="(min-width: 86rem) 25.5rem, (min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 92vw"
+          alt=""
+          width="1320"
+          height="873"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : (
+        <Window size={24} aria-hidden="true" focusable="false" />
+      )}
+    </div>
+    <div class="caption">
+      <div class="name-row" data-caption>
+        <h3 data-name>{name}</h3>
+        {pickDate && (
+          <time class="pick" data-daily-pick datetime={pickDate} title={pickDate}>
+            <Star size={14} weight="Filled" aria-hidden="true" focusable="false" />
+            Pick of the day
+          </time>
+        )}
       </div>
-    </a>
-  ) : (
-    <a class="resource-link group flex min-h-14 items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent-soft sm:px-4" href={href} aria-labelledby={`${cardId}-name`} aria-describedby={`${cardId}-domain`}>
-      <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent" aria-hidden="true">
-        <Window size={18} focusable="false" />
-      </span>
-      <div class="min-w-0 flex-1">
-        <h3 class="font-semibold wrap-anywhere group-hover:text-accent" id={`${cardId}-name`} data-name>{name}</h3>
-        <p class="text-sm text-muted wrap-anywhere" id={`${cardId}-domain`}>{new URL(url).hostname.replace(/^www\./, '')}</p>
-      </div>
-      <ChevronRight size={18} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
-    </a>
-  )}
+      <p>{preview ? category.name : new URL(url).hostname.replace(/^www\./, '')}</p>
+    </div>
+  </a>
+  <p class="excerpt" data-description>{descriptionText.replace(/\s+([,.;!?])/g, '$1')}</p>
+  <a class="visit" href={url} target="_blank" rel="noopener" aria-label={`Visit ${name} website (opens in a new tab)`} title={`Visit ${name}`}>
+    <ArrowUpRight size={21} aria-hidden="true" focusable="false" />
+  </a>
 </li>
 
 <style>
-  .resource-card :global(.resource-preview) {
-    border: 0;
+  .resource-card { position: relative; min-width: 0; }
+  .resource-link { display: block; border-radius: 1rem; }
+  .resource-preview {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    place-items: center;
+    aspect-ratio: 1320 / 873;
+    border-radius: 1rem;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+  .resource-preview::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid rgb(24 36 45 / 14%);
+  }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .caption { min-width: 0; padding: .875rem 3rem 0 .125rem; overflow-wrap: anywhere; }
+  .name-row { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .625rem; }
+  h3 { font-size: 1.1875rem; font-weight: 610; line-height: 1.3; letter-spacing: -.035em; }
+  .caption p { margin-top: .125rem; font-size: .875rem; color: var(--color-muted); }
+  .excerpt { display: none; }
+  .visit {
+    position: absolute;
+    bottom: .125rem;
+    right: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-accent);
+    border: 1px solid var(--color-line);
+  }
+  .visit:hover { background: var(--color-accent); color: var(--color-surface); border-color: var(--color-accent); }
+  .resource-link:is(:hover, :focus-visible) h3 { color: var(--color-accent); }
+  .resource-link:is(:hover, :focus-visible) .resource-preview::after { border-color: var(--color-accent); }
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .25rem .55rem;
+    color: var(--color-forest);
+    background: var(--color-lime);
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: .75rem;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+  }
+  .compact, :global([data-list]) .resource-card {
     border-bottom: 1px solid var(--color-line);
-    border-radius: .7rem .7rem 0 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1rem;
+
+    .resource-link { display: flex; flex: 4; min-width: 0; align-items: center; gap: clamp(.875rem, 2.25vw, 2rem); }
+    .resource-preview { flex: none; width: clamp(5rem, 11vw, 10rem); border-radius: .5rem; }
+    .caption { flex: 1; padding: 0; }
+    .resource-link::after { content: ''; position: absolute; inset: 0; }
+    .visit { position: relative; bottom: auto; flex: none; }
+  }
+  @media (width >= 48rem) {
+    .compact .excerpt, :global([data-list]) .resource-card .excerpt {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 5;
+      color: var(--color-muted);
+      font-size: .9375rem;
+      text-wrap: pretty;
+    }
+  }
+  .compact .resource-preview { max-height: 3.5rem; }
+  @media (width < 36rem) {
+    h3 { font-size: 1.0625rem; }
+    .caption p { font-size: .8125rem; }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    img { transition: scale .35s var(--ease-smooth-out); }
+    .resource-link:hover img { scale: 1.025; }
   }
 </style>
