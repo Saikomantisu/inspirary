@@ -13,7 +13,7 @@ const {
   title,
   description,
   image,
-  imageAlt = 'Inspirary. Design inspiration, filed by hand. A folder with typography, interface, and icon samples.',
+  imageAlt = 'Inspirary. UI inspiration and components, filed by hand. A folder with typography, interface, and icon samples.',
   imageWidth = 1200,
   imageHeight = 630,
   imageType = 'image/png',
@@ -21,7 +21,7 @@ const {
 
 const site = Astro.site ?? Astro.url;
 const canonicalUrl = new URL(Astro.url.pathname, site).toString();
-const imageUrl = new URL(image ?? `${import.meta.env.BASE_URL}og-image.png`, site).toString();
+const imageUrl = new URL(image ?? `${import.meta.env.BASE_URL}og-image-v2.png`, site).toString();
 ---
 
 <link rel="canonical" href={canonicalUrl} />
