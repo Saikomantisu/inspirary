@@ -1,4 +1,4 @@
-# Section galleries
+# Sections
 
 Galleries of individual website sections and UI patterns, such as heroes, navigation, and footers.
 

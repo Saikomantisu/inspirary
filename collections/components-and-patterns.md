@@ -1,4 +1,4 @@
-# Component libraries
+# Components
 
 Code libraries, blocks, and UI kits to build interfaces with.
 

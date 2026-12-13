@@ -1,4 +1,4 @@
-# App interfaces
+# Apps
 
 References for product interfaces, screens, and user flows.
 
