@@ -4,7 +4,7 @@ import test from 'node:test';
 import { parseCollection } from '../src/lib/catalog.ts';
 import { findResources, indexResource } from '../src/lib/resource-search.ts';
 
-const resources = ['components-and-patterns', 'section-galleries', 'landing-pages', 'app-interfaces'].flatMap((category) => {
+const resources = ['components-and-patterns', 'section-galleries', 'full-websites', 'app-interfaces'].flatMap((category) => {
   const file = `collections/${category}.md`;
   const collection = parseCollection(file, readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
   return collection.resources.map((resource) => ({
@@ -26,7 +26,7 @@ test('combines an existing topic tag with search terms and category', () => {
   assert.ok(matches.some(({ name }) => name === 'Ruixen UI'));
   assert.ok(matches.every(({ category, tags }) =>
     category === 'components-and-patterns' && tags.includes('pricing') && tags.includes('tailwind')));
-  assert.deepEqual(findResources(resources, 'Tailwind', 'landing-pages', 'pricing'), []);
+  assert.deepEqual(findResources(resources, 'Tailwind', 'full-websites', 'pricing'), []);
 });
 
 test('prioritizes topic tags over passing mentions and recognizes singular hero', () => {

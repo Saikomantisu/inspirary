@@ -36,14 +36,14 @@ test('a PR shows the reviewed file, and the merged catalog restores exactly thos
   run('plan');
   const plan = JSON.parse(readFileSync(join(cwd, 'review/plan.json'), 'utf8'));
   assert.deepEqual(plan.map(({ source }: { source: string }) => source), ['capture', 'pr']);
-  const screenshot = readFileSync(resolve('src/assets/previews/typography/fontjoy.webp'));
+  const screenshot = readFileSync(resolve('src/assets/previews/assets/fontjoy.webp'));
   put('review/' + plan[0].key + '.webp', screenshot);
 
   // Simulate another run winning the create race. Its saved image must be used by both the comment and Pages.
   git('switch', '-c', 'website-previews', base);
   mkdirSync(join(cwd, 'generated'));
   const storedPath = 'generated/' + plan[0].key + '.webp';
-  const winner = readFileSync(resolve('src/assets/previews/typography/fontshare.webp'));
+  const winner = readFileSync(resolve('src/assets/previews/assets/fontshare.webp'));
   put(storedPath, winner);
   git('add', 'generated');
   git('commit', '-m', 'Save concurrent capture');

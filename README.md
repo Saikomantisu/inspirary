@@ -4,14 +4,11 @@ Hand-picked design galleries for websites and apps, plus component libraries, fo
 
 ## Browse the collection
 
-- [Full websites](collections/full-websites.md) — galleries of complete sites and layouts
-- [Landing pages](collections/landing-pages.md) — product and marketing pages
-- [App interfaces](collections/app-interfaces.md) — screens and user flows
-- [Section galleries](collections/section-galleries.md) — heroes, navigation, footers, and other page sections
-- [Component libraries](collections/components-and-patterns.md) — code libraries, blocks, and UI kits
-- [Typography](collections/typography.md) — typefaces and font pairing tools
-- [Icons](collections/icons.md) — icon sets and search tools
-- [Images](collections/images.md) — photos, illustrations, and backgrounds
+- [Websites](collections/full-websites.md) — complete sites, layouts, and landing pages
+- [Apps](collections/app-interfaces.md) — app screens and user flows
+- [Sections](collections/section-galleries.md) — heroes, navigation, footers, and other page sections
+- [Components](collections/components-and-patterns.md) — code libraries, blocks, and UI kits
+- [Assets](collections/assets.md) — images, icons, and fonts
 
 ## Contributing
 

@@ -1,6 +1,6 @@
-# Images
+# Assets
 
-Image galleries and tools for finding backgrounds, illustrations, and other visuals for projects.
+Images, icons, and fonts to use in projects, along with tools for finding them.
 
 [Back to the collection](../README.md)
 
@@ -69,3 +69,45 @@ A library of handcrafted and AI-generated backgrounds, wallpapers, and gradients
 A library of animated gradient backgrounds and UI pieces for React, rendered with WebGPU or WebGL2 and themed through your CSS variables. Free components, such as mesh, aurora, grain, and gradient text, are MIT licensed and install as source code with the shadcn CLI; Pro effects and most of the presets require a paid account. Backgrounds can also be exported as PNG or MP4, or added to plain HTML pages with an embed script.
 
 - **Tags:** images, backgrounds, gradients, animation, react
+
+## [Iconify](https://iconify.design/)
+
+An open source framework that brings popular icon sets together, with an icon browser, developer libraries, and an API. Each icon set has its own license, so check it before use.
+
+- **Tags:** icons, svg, open-source, developer-tools
+
+## [Iconoir](https://iconoir.com/)
+
+A free, open source icon library available as SVG, with packages for React, React Native, Vue, and Flutter. The icons are licensed under MIT.
+
+- **Tags:** icons, svg, open-source, react, vue
+
+## [Lordicon](https://lordicon.com/)
+
+A library of animated icons that you can customize and export in formats such as Lottie, SVG, GIF, and MP4. Free icons require attribution; see its [licenses page](https://lordicon.com/licenses) for what paid plans add.
+
+- **Tags:** icons, animation, lottie
+
+## [Pikaicons](https://pikaicons.com/)
+
+A library of hand-drawn SVG icons in five styles: stroke, solid, duo-stroke, duo-solid, and contrast. Use them from a Figma file, or search the web app and copy icons as SVG or React, Vue, Svelte, React Native, or Solid code. A free pack covers personal and commercial use, and a one-time purchase unlocks the full library.
+
+- **Tags:** icons, svg, figma, react, vue, svelte
+
+## [Reicon](https://reicon.dev)
+
+A free, open source library of outline and filled SVG icons drawn on a 24 × 24 grid and licensed under MIT. Install it from npm for React, Vue, Angular, Svelte, Astro, Flutter, and other frameworks, or use its Figma plugin, VS Code extension, or MCP server for coding agents. A paid Pro tier adds more icons.
+
+- **Tags:** icons, svg, open-source, react, vue, figma
+
+## [Fontjoy](https://fontjoy.com/)
+
+A font pairing generator that uses a neural network to suggest fonts that work together. Lock fonts you want to keep, generate new matches for the rest, and preview them with your own text.
+
+- **Tags:** typography, font-pairing, tools
+
+## [Fontshare](https://www.fontshare.com/)
+
+A free font library from Indian Type Foundry, with typefaces you can download or load on the web. Each font's license covers its own permitted uses.
+
+- **Tags:** typography, fonts, free

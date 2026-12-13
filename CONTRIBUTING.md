@@ -32,16 +32,13 @@ Generated screenshots live on the repository’s `website-previews` branch. The 
 
 ## Categories and tags
 
-Use one of these eight categories:
+Use one of these five categories:
 
-- [Full websites](collections/full-websites.md): Galleries focused on complete website designs, visual styles, and layouts.
-- [Landing pages](collections/landing-pages.md): Resources focused on product marketing pages and supporting sections, such as pricing and features.
-- [App interfaces](collections/app-interfaces.md): Resources focused on mobile and web app screens, dashboards, and user flows.
-- [Section galleries](collections/section-galleries.md): Galleries of individual website sections or UI patterns, such as heroes, footers, and navigation.
-- [Component libraries](collections/components-and-patterns.md): Code libraries, blocks, and UI kits that you install or copy into a project.
-- [Typography](collections/typography.md): Font libraries and tools for choosing typefaces and pairings.
-- [Icons](collections/icons.md): Icon libraries and tools for finding and using icons in projects.
-- [Images](collections/images.md): Image galleries and tools for finding backgrounds, illustrations, and other visuals.
+- [Websites](collections/full-websites.md): Galleries of complete website designs, visual styles, and layouts, including product marketing and landing pages.
+- [Apps](collections/app-interfaces.md): Resources focused on mobile and web app screens, dashboards, and user flows.
+- [Sections](collections/section-galleries.md): Galleries of individual website sections or UI patterns, such as heroes, footers, and navigation.
+- [Components](collections/components-and-patterns.md): Code libraries, blocks, and UI kits that you install or copy into a project.
+- [Assets](collections/assets.md): Images, icons, fonts, and tools for finding them. Use tags such as `icons`, `typography`, or `backgrounds` to tell them apart.
 
 Give each resource exactly one primary category based on its main purpose. When a resource covers several areas, choose its strongest focus and describe the overlap with tags instead of duplicating the entry.
 
