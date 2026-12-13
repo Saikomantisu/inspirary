@@ -31,6 +31,11 @@ const related = await Promise.all(others
   .filter(({ slug }) => getResourcePreview(category.id, slug))
   .slice(0, 3)
   .map(async (item) => ({ item, preview: await getGalleryPreview(category.id, item.slug) })));
+const facts = [
+  ['Pricing', resource.facts.pricing],
+  ['License', resource.facts.license],
+  ['Works with', resource.facts.worksWith?.join(', ')],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
 const absolute = (path: string) => new URL(path, Astro.site).toString();
 const breadcrumbs = JSON.stringify({
   '@context': 'https://schema.org',
@@ -44,7 +49,7 @@ const breadcrumbs = JSON.stringify({
 ---
 
 <SiteLayout
-  title={`${resource.name} · Inspirary`}
+  title={resource.facts.summary ? `${resource.name}: ${resource.facts.summary} · Inspirary` : `${resource.name} · Inspirary`}
   description={resource.descriptionText}
   image={ogPreview?.src}
   imageAlt={ogPreview && `Screenshot of ${resource.name}`}
@@ -81,6 +86,13 @@ const breadcrumbs = JSON.stringify({
     )}
     <div class="info">
       <div class="description" set:html={resource.descriptionHtml} />
+      {facts.length > 0 && (
+        <dl class="facts">
+          {facts.map(([label, value]) => (
+            <div><dt>{label}</dt><dd>{value}</dd></div>
+          ))}
+        </dl>
+      )}
       <a class="primary-link" href={resource.url} target="_blank" rel="noopener">
         Visit website <ArrowUpRight size={19} aria-hidden="true" focusable="false" />
         <span class="sr-only">(opens in a new tab)</span>
@@ -155,6 +167,10 @@ const breadcrumbs = JSON.stringify({
   .description { font-size: 1.0625rem; line-height: 1.62; color: var(--color-muted); }
   .description :global(a) { color: var(--color-accent); text-decoration: underline; text-underline-offset: .16em; }
   .description :global(p + p) { margin-top: .55rem; }
+  .facts { display: grid; margin-top: 1.25rem; border-top: 1px solid var(--color-line); font-size: .9375rem; }
+  .facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding-block: .55rem; border-bottom: 1px solid var(--color-line); }
+  .facts dt { font-weight: 570; }
+  .facts dd { color: var(--color-muted); }
   .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.5rem; }
   .tags a {
     display: flex;

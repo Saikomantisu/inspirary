@@ -23,6 +23,8 @@ const items = await Promise.all(collection.resources.map(async (resource) => ({
 })));
 const withPreview = items.filter(({ preview }) => preview);
 const withoutPreview = items.filter(({ preview }) => !preview);
+const showPricing = collection.resources.some(({ facts }) => facts.pricing);
+const showWorksWith = collection.resources.some(({ facts }) => facts.worksWith);
 const others = collections.filter(({ id }) => id !== collection.id);
 const resourcePath = (slug: string) => `${base}resources/${collection.id}/${slug}/`;
 const summary = (text: string) => text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
@@ -95,6 +97,8 @@ const structuredData = JSON.stringify({
           <tr>
             <th scope="col">Resource</th>
             <th scope="col">What it is</th>
+            {showPricing && <th scope="col">Pricing</th>}
+            {showWorksWith && <th scope="col">Works with</th>}
             <th scope="col">Tags</th>
           </tr>
         </thead>
@@ -103,6 +107,8 @@ const structuredData = JSON.stringify({
             <tr>
               <th scope="row"><a href={resourcePath(resource.slug)}>{resource.name}</a></th>
               <td>{summary(resource.descriptionText)}</td>
+              {showPricing && <td>{resource.facts.pricing ?? 'Not checked'}</td>}
+              {showWorksWith && <td>{resource.facts.worksWith?.join(', ') ?? 'Not checked'}</td>}
               <td>{resource.tags.join(', ')}</td>
             </tr>
           ))}
