@@ -16,7 +16,7 @@ const redirects = Object.fromEntries(moved.flatMap(([from, to, slugs]) =>
 ));
 
 export default defineConfig({
-  site: 'https://inspirary.xyz',
+  site: 'https://www.inspirary.xyz',
   trailingSlash: 'always',
   redirects,
   integrations: [sitemap()],

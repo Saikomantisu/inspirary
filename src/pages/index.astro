@@ -2,6 +2,7 @@
 import ArrowUp from 'reicon-astro/icons/ArrowUp.astro';
 import Search from 'reicon-astro/icons/Search.astro';
 import DirectoryFilters from '../components/DirectoryFilters.astro';
+import JsonLd from '../components/JsonLd.astro';
 import LibraryFolder from '../components/LibraryFolder.astro';
 import ResourceCard from '../components/ResourceCard.astro';
 import SearchPalette from '../components/SearchPalette.astro';
@@ -10,6 +11,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { collections } from '../lib/collections';
 import { dailyPick } from '../lib/daily-pick';
 import { getGalleryPreview } from '../lib/resource-previews';
+import { repository } from '../lib/sponsors';
 
 const resources = await Promise.all(collections.flatMap((category) => category.resources
   .map(async (resource) => ({ resource, category, preview: await getGalleryPreview(category.id, resource.slug) }))));
@@ -23,13 +25,38 @@ const quickTopics = [
   { tag: 'heroes', label: 'Hero sections' },
   { tag: 'navigation', label: 'Navigation' },
 ].filter(({ tag }) => tags.includes(tag));
+const description = 'Hand-picked design galleries for websites and apps, plus component libraries, fonts, icons, and images to build with.';
+const home = new URL(import.meta.env.BASE_URL, Astro.site).toString();
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      name: 'Inspirary',
+      url: home,
+      description,
+      inLanguage: 'en',
+      publisher: { '@id': `${home}#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${home}#organization`,
+      name: 'Inspirary',
+      url: home,
+      logo: new URL('inspirary-logo.png', home).toString(),
+      sameAs: [repository],
+    },
+  ],
+};
 ---
 
 <SiteLayout
   title="Inspirary · Hand-picked UI inspiration and component libraries"
-  description="Hand-picked design galleries for websites and apps, plus component libraries, fonts, icons, and images to build with."
+  description={description}
   class="gallery-page"
 >
+  <JsonLd slot="head" data={structuredData} />
   <script>
     import '../scripts/directory';
   </script>
