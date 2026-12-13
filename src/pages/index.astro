@@ -7,6 +7,7 @@ import ResourceCard from '../components/ResourceCard.astro';
 import SearchPalette from '../components/SearchPalette.astro';
 import SponsorStrip from '../components/SponsorStrip.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import HomeFaq from '../components/HomeFaq.astro';
 import { collections } from '../lib/collections';
 import { dailyPick } from '../lib/daily-pick';
 import { getGalleryPreview } from '../lib/resource-previews';
@@ -35,6 +36,7 @@ const quickTopics = [
   </script>
   <div class="intro">
     <h1>UI inspiration<br />and components,<br />filed by hand.</h1>
+    <p class="lead">A free, open source directory of {resources.length} hand-picked design galleries, component libraries, fonts, icons, and images.</p>
     <div class="art" data-folder inert><LibraryFolder /></div>
     <search>
       <label class="sr-only" for="resource-search">Search resources</label>
@@ -93,6 +95,7 @@ const quickTopics = [
       )}
     </div>
   </section>
+  <HomeFaq total={resources.length} collections={collections.length} />
   <Fragment slot="overlays">
     <button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top hidden>
       <ArrowUp size={21} aria-hidden="true" focusable="false" />
@@ -105,7 +108,7 @@ const quickTopics = [
   .intro {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr auto auto;
     align-items: end;
     gap: clamp(1.5rem, 2.5vw, 2.25rem) 2rem;
     margin-block: clamp(1.75rem, 2.5vw, 2.5rem) clamp(2.5rem, 3.75vw, 4rem);
@@ -117,8 +120,9 @@ const quickTopics = [
     word-spacing: .035em;
     font-weight: 590;
   }
+  .lead { max-width: 32rem; margin-top: -.75rem; font-size: 1.125rem; line-height: 1.55; color: var(--color-muted); text-wrap: pretty; }
   .art {
-    grid-row: 1 / 3;
+    grid-row: 1 / 4;
     grid-column: 2;
     align-self: center;
     justify-self: center;
@@ -154,7 +158,7 @@ const quickTopics = [
     font: 550 .875rem var(--font-sans);
   }
   search button:hover kbd { color: var(--color-accent); background: var(--color-accent-soft); }
-  .gallery { margin-bottom: clamp(3rem, 7vw, 7rem); }
+  .gallery { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .previews { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gallery[data-list] .previews { display: block; }
   .gallery[data-list] .previews, .compact { border-top: 1px solid var(--color-line); }
@@ -196,6 +200,7 @@ const quickTopics = [
   @media (width < 48rem) {
     .intro { grid-template-columns: 1.45fr 1fr; column-gap: .75rem; margin-block: 1.75rem 2rem; align-items: center; }
     h1 { font-size: clamp(2rem, 6vw, 2.875rem); }
+    .lead { grid-column: 1 / -1; margin-top: -.5rem; font-size: 1rem; }
     search { grid-column: 1 / -1; width: 100%; padding-inline: .875rem .375rem; gap: .6rem; }
     input { min-height: 3.125rem; font-size: 1rem; }
     .art { grid-row: 1; }
