@@ -1,6 +1,6 @@
 # Inspirary
 
-Inspirary collects design references and tools for building websites and apps.
+Hand-picked design galleries for websites and apps, plus component libraries, fonts, icons, and images to build with.
 
 ## Browse the collection
 
