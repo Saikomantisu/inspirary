@@ -32,12 +32,13 @@ Generated screenshots live on the repository’s `website-previews` branch. The 
 
 ## Categories and tags
 
-Use one of these seven categories:
+Use one of these eight categories:
 
 - [Full websites](collections/full-websites.md): Galleries focused on complete website designs, visual styles, and layouts.
 - [Landing pages](collections/landing-pages.md): Resources focused on product marketing pages and supporting sections, such as pricing and features.
 - [App interfaces](collections/app-interfaces.md): Resources focused on mobile and web app screens, dashboards, and user flows.
-- [Components and patterns](collections/components-and-patterns.md): Resources focused on individual sections or UI patterns, such as footers and navigation.
+- [Section galleries](collections/section-galleries.md): Galleries of individual website sections or UI patterns, such as heroes, footers, and navigation.
+- [Component libraries](collections/components-and-patterns.md): Code libraries, blocks, and UI kits that you install or copy into a project.
 - [Typography](collections/typography.md): Font libraries and tools for choosing typefaces and pairings.
 - [Icons](collections/icons.md): Icon libraries and tools for finding and using icons in projects.
 - [Images](collections/images.md): Image galleries and tools for finding backgrounds, illustrations, and other visuals.

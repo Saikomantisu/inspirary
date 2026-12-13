@@ -1,6 +1,6 @@
-# Components and patterns
+# Component libraries
 
-Focused galleries for individual website sections and UI patterns.
+Code libraries, blocks, and UI kits to build interfaces with.
 
 [Back to the collection](../README.md)
 
@@ -88,12 +88,6 @@ A headless component library for React, Solid, Vue, and Svelte. Its unstyled con
 
 - **Tags:** components, react, vue, svelte, design-systems, accessibility
 
-## [CSS Buttons](https://cssbuttons.io/)
-
-A gallery of button designs with links to their code on Uiverse. Browse examples by appearance and copy the ones that fit a project.
-
-- **Tags:** components, buttons, css, inspiration
-
 ## [Bencho](https://bencho.dev/)
 
 A collection of interactive React components and micro-interactions, including animated tabs, loaders, card stacks, and drag interactions.
@@ -172,12 +166,6 @@ A collection of full-stack shadcn/ui blocks for Next.js and TypeScript, includin
 
 - **Tags:** components, shadcn, react, blocks, ai
 
-## [Footer Design](https://www.footer.design/)
-
-A gallery dedicated to website footers, with categories for treatments such as large type, grids, cards, and animation.
-
-- **Tags:** components, footers, navigation, typography
-
 ## [21st.dev](https://21st.dev/)
 
 A library of React and Tailwind CSS components, templates, and shadcn themes from design engineers. Preview components live, then install them into a project with one command.
@@ -213,12 +201,6 @@ A free, open-source text morphing component that animates between strings, so la
 A library of animated React and Next.js components built with Tailwind CSS and Motion, including backgrounds, cards, carousels, text effects, and 3D elements. Copy the code or install it with the shadcn CLI. The components are free, and paid plans add ready-made sections, landing pages, and full website templates.
 
 - **Tags:** components, react, tailwind, animation, shadcn, templates
-
-## [Supahero](https://supahero.io/)
-
-A curated gallery of website hero sections from products and studios such as Linear, Stripe, and Raycast, useful for comparing how sites open their pages.
-
-- **Tags:** components, heroes, sections, landing-pages
 
 ## [Uiverse](https://uiverse.io/)
 
@@ -274,12 +256,6 @@ A gallery of React UI effect libraries, such as border beams, thinking orbs, goo
 
 - **Tags:** components, react, animation, ai, open-source
 
-## [Navbar Gallery](https://www.navbar.gallery/)
-
-A gallery dedicated to website navigation bars, with types such as sticky headers, dropdowns, mega menus, sidebars, search bars, announcement bars, and breadcrumbs. Each entry links to the live site, and the blog explains navigation patterns.
-
-- **Tags:** components, navigation, headers, menus
-
 ## [Arc UI](https://uiarc.dev/)
 
 A library of animated React components and larger blocks, such as dashboards, charts, maps, and AI chat, built for AI coding agents. Install them with the shadcn CLI or the MCP server, or copy the source. A large set of components and blocks is free without an account, and a one-time purchase unlocks the rest.
@@ -297,12 +273,6 @@ An MIT-licensed library of animated components for React and React Native, inclu
 A library of React components, app screens, and blocks for AI products and SaaS, such as agent plans, approval cards, and streamed answers. Each item is a single file with its styles included and no dependencies, installable with the shadcn CLI or through an MCP server. Some items are free and MIT licensed; a one-time purchase unlocks the rest.
 
 - **Tags:** components, react, shadcn, ai, saas
-
-## [Designeer](https://designeer.xyz/)
-
-A curated directory of design galleries, component libraries, design systems, and tools. Browse it to find interface references and resources for building products.
-
-- **Tags:** components, design-systems, inspiration, tools
 
 ## [Layro](https://layro.dev/)
 
