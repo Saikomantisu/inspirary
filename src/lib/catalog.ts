@@ -20,6 +20,11 @@ interface Resource {
   tags: string[];
 }
 
+export function slugify(text: string) {
+  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 export function parseCollection(file: string, source: string) {
   const lines = source.split(/\r?\n/);
   const tokens = markdown.parse(source, {});
@@ -31,6 +36,10 @@ export function parseCollection(file: string, source: string) {
     token.type === 'heading_open' && token.tag === 'h2' && token.level === 0 ? [index] : [],
   );
   if (starts.length === 0) throw new Error(`${file}: missing resource entries`);
+  // The first paragraph under the collection heading describes the collection.
+  const introStart = tokens.findIndex((token, index) => index > label && index < starts[0] && token.type === 'paragraph_open');
+  const intro = introStart < 0 ? '' : (tokens[introStart + 1].children ?? [])
+    .filter((child) => child.type === 'text' || child.type === 'code_inline').map((child) => child.content).join('').trim();
   const slugs = new Set<string>();
 
   const resources = starts.map((start, index): Resource => {
@@ -55,8 +64,7 @@ export function parseCollection(file: string, source: string) {
 
     const description = body.slice(0, tagsLine).join('\n').trim();
     if (!description) throw new Error(`${location}: add a resource description`);
-    const slug = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || new URL(url).hostname;
+    const slug = slugify(title) || new URL(url).hostname;
     if (slugs.has(slug)) throw new Error(`${location}: duplicate resource name for gallery route: ${title}`);
     slugs.add(slug);
     const descriptionText = markdown.parse(description, {}).flatMap((token) =>
@@ -65,13 +73,22 @@ export function parseCollection(file: string, source: string) {
     return { name: title, slug, url, descriptionHtml: markdown.render(description), descriptionText, tags: [...new Set(tags)] };
   });
 
-  return { id: file.split('/').at(-1)!.replace(/\.md$/, ''), name, resources };
+  return { id: file.split('/').at(-1)!.replace(/\.md$/, ''), name, slug: slugify(name), intro, resources };
 }
+
+// Collection pages live at /<collection slug>/, so these names would collide with other routes.
+const reservedSlugs = new Set(['resources', 'sponsor', 'llms-txt', 'robots-txt', '404', '_astro']);
 
 export function parseCatalog(files: Record<string, string>) {
   const urls = new Map<string, string>();
+  const pages = new Map<string, string>();
   return Object.entries(files).map(([file, content]) => {
     const collection = parseCollection(file, content);
+    if (!collection.slug || reservedSlugs.has(collection.slug)) {
+      throw new Error(`${file}: rename the collection heading; "${collection.slug}" can't be used as a page address`);
+    }
+    if (pages.has(collection.slug)) throw new Error(`${file}: collection heading matches ${pages.get(collection.slug)}`);
+    pages.set(collection.slug, file);
     for (const resource of collection.resources) {
       const url = new URL(resource.url);
       const key = `${url.host}${url.pathname.replace(/\/+$/, '')}${url.search}${url.hash}`;

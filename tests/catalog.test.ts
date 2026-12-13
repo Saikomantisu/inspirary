@@ -24,3 +24,17 @@ test('rejects duplicate destination URLs across categories', () => {
     'two.md': `# Two\n\n${entry('https://EXAMPLE.com')}`,
   }), /two.md: duplicate URL.*one.md/);
 });
+
+test('reads the collection intro and gives each collection a page address', () => {
+  const collection = parseCollection('components-and-patterns.md', `# Components\n\nCode libraries, \`blocks\`, and UI kits.\n\n[Back to the collection](../README.md)\n\n${entry()}`);
+  assert.equal(collection.slug, 'components');
+  assert.equal(collection.intro, 'Code libraries, blocks, and UI kits.');
+});
+
+test('rejects collection names that would clash with other pages', () => {
+  assert.throws(() => parseCatalog({ 'resources.md': `# Resources\n\n${entry()}` }), /can't be used as a page address/);
+  assert.throws(() => parseCatalog({
+    'one.md': `# Icons\n\n${entry()}`,
+    'two.md': `# Icons\n\n${entry('https://example.org')}`,
+  }), /two.md: collection heading matches one.md/);
+});
