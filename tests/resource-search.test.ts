@@ -4,7 +4,7 @@ import test from 'node:test';
 import { parseCollection } from '../src/lib/catalog.ts';
 import { findResources, indexResource } from '../src/lib/resource-search.ts';
 
-const resources = ['components-and-patterns', 'landing-pages', 'app-interfaces'].flatMap((category) => {
+const resources = ['components-and-patterns', 'section-galleries', 'landing-pages', 'app-interfaces'].flatMap((category) => {
   const file = `collections/${category}.md`;
   const collection = parseCollection(file, readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
   return collection.resources.map((resource) => ({
