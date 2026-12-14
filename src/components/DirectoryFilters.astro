@@ -6,31 +6,34 @@ import List from 'reicon-astro/icons/List3.astro';
 import Tag from 'reicon-astro/icons/Tag.astro';
 import Tuning2 from 'reicon-astro/icons/Tuning2.astro';
 
+import type { GalleryPage } from '../lib/gallery-pages';
+
 interface Props {
-  categories: { id: string; name: string }[];
+  pages: GalleryPage[];
+  active: string;
   tags: string[];
   total: number;
+  count: number;
 }
 
-const { categories, tags, total } = Astro.props;
+const { pages, active, tags, total, count } = Astro.props;
+const activeName = pages.find(({ id }) => id === active)?.name ?? '';
 ---
 
-<form id="directory" data-filters aria-label="Filter resources">
+<form id="directory" data-filters aria-label="Filter resources" data-filtered={active ? '' : undefined}>
   <div class="toolbar">
     <button class="control toggle" type="button" data-toggle-filters aria-controls="filter-options" aria-expanded="false">
       <Tuning2 size={18} aria-hidden="true" focusable="false" /> Filters
     </button>
     <div class="filter-options" id="filter-options" data-filter-options>
-      <fieldset>
-        <legend class="sr-only">Collections</legend>
-        {[{ id: '', name: 'All' }, ...categories].map(({ id, name }) => (
-          <label class="choice">
-            <input class="sr-only" type="radio" name="category" value={id} checked={!id} />
+      <nav class="tabs" aria-label="Collections">
+        {pages.map(({ id, name, path }) => (
+          <a class="choice" href={path} data-category-tab={id} aria-current={id === active ? 'page' : undefined}>
             {name}
             {!id && <span aria-hidden="true">{total}</span>}
-          </label>
+          </a>
         ))}
-      </fieldset>
+      </nav>
       <details data-tag-picker>
         <summary class="control tag-summary">
           <Tag size={17} aria-hidden="true" focusable="false" />
@@ -65,11 +68,11 @@ const { categories, tags, total } = Astro.props;
     </div>
   </div>
   <div class="summary">
-    <p class="text-sm tabular-nums text-muted" tabindex="-1" data-result-count>{total} resources</p>
-    <div aria-label="Active filters" data-active-filters hidden>
+    <p class="text-sm tabular-nums text-muted" tabindex="-1" data-result-count>{count} resources</p>
+    <div aria-label="Active filters" data-active-filters hidden={!active}>
       {['category', 'tag'].map((facet) => (
-        <button class="active-filter" type="button" data-clear={facet} hidden>
-          <span class="truncate" data-filter-label></span>
+        <button class="active-filter" type="button" data-clear={facet} hidden={facet !== 'category' || !active} aria-label={facet === 'category' && active ? `Remove category: ${activeName}` : undefined}>
+          <span class="truncate" data-filter-label>{facet === 'category' ? activeName : ''}</span>
           <CloseCircle size={16} weight="Filled" class="shrink-0" aria-hidden="true" focusable="false" />
         </button>
       ))}
@@ -80,13 +83,13 @@ const { categories, tags, total } = Astro.props;
 
 <style>
   form { margin-block: 1.5rem; }
-  .toolbar, .filter-options, .filter-options > fieldset, .view-options, .summary, [data-active-filters] {
+  .toolbar, .filter-options, .tabs, .view-options, .summary, [data-active-filters] {
     display: flex;
     align-items: center;
   }
   .toolbar { gap: 1rem; }
   .filter-options { justify-content: space-between; flex: 1; gap: .75rem; }
-  .filter-options > fieldset { flex-wrap: wrap; gap: .25rem; }
+  .tabs { flex-wrap: wrap; gap: .25rem; }
   .choice, .control, .view-options button {
     display: inline-flex;
     align-items: center;
@@ -105,8 +108,8 @@ const { categories, tags, total } = Astro.props;
   .choice span { font-size: .75rem; font-variant-numeric: tabular-nums; }
   form[data-filtered] .choice span { display: none; }
   .choice:hover, .control:hover, .view-options button:hover { background: var(--color-accent-soft); color: var(--color-accent); }
-  .choice:has(:checked) { background: var(--color-accent); color: white; }
-  .choice:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .choice[aria-current="page"] { background: var(--color-accent); color: white; }
+  .choice:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
   .control { padding-inline: .9rem; border: 1px solid var(--color-line); color: var(--color-ink); }
   .toggle { display: none; }
   .control[aria-expanded="true"], details[open] summary, details:has([data-tag-option] :checked) summary {
@@ -148,7 +151,7 @@ const { categories, tags, total } = Astro.props;
   .view-options button { width: 2.625rem; }
   .view-options button[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent); }
   @media (forced-colors: active) {
-    .choice:has(:checked), .view-options button[aria-pressed="true"] { border: 2px solid currentColor; }
+    .choice[aria-current="page"], .view-options button[aria-pressed="true"] { border: 2px solid currentColor; }
   }
   .summary, [data-active-filters] { flex-wrap: wrap; gap: .5rem; }
   .summary { margin-top: .875rem; gap: .625rem 1rem; }
@@ -179,12 +182,17 @@ const { categories, tags, total } = Astro.props;
   }
   @media (width < 40rem) {
     .filter-options { flex-direction: column; align-items: stretch; }
-    .filter-options > fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .375rem; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .375rem; }
     .choice { border-radius: .625rem; padding-inline: .5rem; text-align: center; line-height: 1.2; }
     summary.control { width: 100%; border-radius: .625rem; }
     .tag-panel { position: static; width: 100%; margin-top: .5rem; box-shadow: none; }
   }
   @media (width < 23rem) {
     form:not([data-filtered]) .summary { display: none; }
+  }
+  /* Without JavaScript the tabs still work as links. Search, tags and views need the script. */
+  @media (scripting: none) {
+    .toggle, [data-tag-picker], .view-options, .summary { display: none; }
+    .filter-options:not([data-open]) { display: flex; }
   }
 </style>

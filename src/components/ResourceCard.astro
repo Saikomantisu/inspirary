@@ -13,14 +13,15 @@ interface Props {
   preview?: { src: string; srcset: string };
   eager?: boolean;
   pickDate?: string;
+  hidden?: boolean;
 }
 
-const { name, slug, url, descriptionText, tags, category, preview, eager, pickDate } = Astro.props;
+const { name, slug, url, descriptionText, tags, category, preview, eager, pickDate, hidden } = Astro.props;
 const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
 const cardId = `resource-${category.id}-${slug}`;
 ---
 
-<li id={cardId} class:list={['resource-card', { compact: !preview }]} data-resource data-category={category.id} data-tags={tags.join(' ')}>
+<li id={cardId} class:list={['resource-card', { compact: !preview }]} data-resource data-category={category.id} data-tags={tags.join(' ')} hidden={hidden}>
   <a class="resource-link" href={href}>
     <div class="resource-preview">
       {preview ? (

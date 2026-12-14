@@ -1,0 +1,37 @@
+---
+import ArrowUp from 'reicon-astro/icons/ArrowUp.astro';
+import SearchPalette from './SearchPalette.astro';
+import { collections } from '../lib/collections';
+
+const tags = new Set(collections.flatMap(({ resources }) => resources.flatMap((resource) => resource.tags)));
+const quickTopics = [
+  { tag: 'pricing', label: 'Pricing' },
+  { tag: 'heroes', label: 'Hero sections' },
+  { tag: 'navigation', label: 'Navigation' },
+].filter(({ tag }) => tags.has(tag));
+---
+
+<button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top hidden>
+  <ArrowUp size={21} aria-hidden="true" focusable="false" />
+</button>
+<SearchPalette quickTopics={quickTopics} />
+
+<style>
+  .back-to-top {
+    position: fixed;
+    z-index: 1;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: max(1rem, env(safe-area-inset-left));
+    display: grid;
+    place-items: center;
+    width: 2.875rem;
+    aspect-ratio: 1;
+    cursor: pointer;
+    color: white;
+    background: var(--color-accent);
+    border-radius: 50%;
+    border: 1px solid var(--color-line);
+    box-shadow: var(--panel-shadow);
+  }
+  .back-to-top:hover { background: var(--color-forest); }
+</style>

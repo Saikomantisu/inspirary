@@ -1,32 +1,12 @@
 ---
-import ArrowUp from 'reicon-astro/icons/ArrowUp.astro';
-import Search from 'reicon-astro/icons/Search.astro';
-import DirectoryFilters from '../components/DirectoryFilters.astro';
+import Gallery from '../components/Gallery.astro';
+import GalleryOverlays from '../components/GalleryOverlays.astro';
 import JsonLd from '../components/JsonLd.astro';
-import LibraryFolder from '../components/LibraryFolder.astro';
-import ResourceCard from '../components/ResourceCard.astro';
-import SearchPalette from '../components/SearchPalette.astro';
-import SponsorStrip from '../components/SponsorStrip.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import HomeFaq from '../components/HomeFaq.astro';
-import { collections } from '../lib/collections';
-import { dailyPick } from '../lib/daily-pick';
-import { getGalleryPreview } from '../lib/resource-previews';
+import { galleryPages } from '../lib/gallery-pages';
 import { repository } from '../lib/sponsors';
 
-const resources = await Promise.all(collections.flatMap((category) => category.resources
-  .map(async (resource) => ({ resource, category, preview: await getGalleryPreview(category.id, resource.slug) }))));
-const screenshotResources = resources.filter(({ preview }) => preview);
-const pick = dailyPick(screenshotResources.length);
-if (pick.index > 0) screenshotResources.unshift(screenshotResources.splice(pick.index, 1)[0]);
-const textResources = resources.filter(({ preview }) => !preview);
-const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].sort();
-const quickTopics = [
-  { tag: 'pricing', label: 'Pricing' },
-  { tag: 'heroes', label: 'Hero sections' },
-  { tag: 'navigation', label: 'Navigation' },
-].filter(({ tag }) => tags.includes(tag));
-const description = 'Hand-picked design galleries for websites and apps, plus component libraries, fonts, icons, and images to build with.';
+const page = galleryPages(import.meta.env.BASE_URL)[0];
 const home = new URL(import.meta.env.BASE_URL, Astro.site).toString();
 const structuredData = {
   '@context': 'https://schema.org',
@@ -36,7 +16,7 @@ const structuredData = {
       '@id': `${home}#website`,
       name: 'Inspirary',
       url: home,
-      description,
+      description: page.description,
       inLanguage: 'en',
       publisher: { '@id': `${home}#organization` },
     },
@@ -52,190 +32,8 @@ const structuredData = {
 };
 ---
 
-<SiteLayout
-  title="Inspirary · Hand-picked UI inspiration and component libraries"
-  description={description}
-  class="gallery-page"
->
+<SiteLayout title={page.title} description={page.description} class="gallery-page">
   <JsonLd slot="head" data={structuredData} />
-  <script>
-    import '../scripts/directory';
-  </script>
-  <div class="intro">
-    <h1>UI inspiration<br />and components,<br />filed by hand.</h1>
-    <p class="lead">A free, open source directory of {resources.length} hand-picked design galleries, component libraries, fonts, icons, and images.</p>
-    <div class="art" data-folder inert><LibraryFolder /></div>
-    <search>
-      <label class="sr-only" for="resource-search">Search resources</label>
-      <Search size={23} class="shrink-0 text-accent" aria-hidden="true" focusable="false" />
-      <input id="resource-search" type="search" name="q" form="directory" placeholder="Search resources" autocomplete="off" />
-      <button type="button" aria-haspopup="dialog" aria-controls="search-palette" aria-keyshortcuts="Meta+K Control+K" data-open-search hidden>
-        <span class="sr-only">Open command search</span>
-        <kbd data-search-modifier>Ctrl</kbd>
-        <kbd>K</kbd>
-      </button>
-    </search>
-  </div>
-  <SponsorStrip />
-  <noscript>
-    <p class="my-6 text-muted">All {resources.length} resources are listed below. Enable JavaScript to search or filter them.</p>
-  </noscript>
-  <script is:inline>
-    // Keep the unfiltered list out of the first paint on shared searches and history visits.
-    if (history.state?.list || /[?&](category|tag|q)=/.test(location.search)) {
-      const main = document.getElementById('main');
-      main.setAttribute('aria-busy', 'true');
-      document.addEventListener('DOMContentLoaded', () => main.removeAttribute('aria-busy'));
-    }
-  </script>
-  <DirectoryFilters categories={collections} tags={tags} total={resources.length} />
-  <section aria-labelledby="results-heading">
-    <h2 class="sr-only" id="results-heading">Browse resources</h2>
-    <div class="empty-state" data-no-results hidden>
-      <h3>No resources found</h3>
-      <p class="mt-2 text-muted wrap-anywhere" data-empty-description></p>
-      <div class="mt-5 flex flex-wrap justify-center gap-2">
-        <button class="active-filter" type="button" data-clear="filters" hidden>Clear filters</button>
-        <button class="active-filter" type="button" data-clear="query" hidden>Clear search</button>
-      </div>
-    </div>
-    <div class="gallery" data-results data-pick-index={pick.index}>
-      {screenshotResources.length > 0 && (
-        <ul class="previews" aria-label="Resources with screenshots" data-result-list>
-          {screenshotResources.map(({ resource, category, preview }, index) => (
-            <ResourceCard
-              {...resource}
-              category={category}
-              preview={preview}
-              eager={index < 6}
-              pickDate={index === 0 ? pick.date : undefined}
-            />
-          ))}
-        </ul>
-      )}
-      {textResources.length > 0 && (
-        <ul class="compact" aria-label="Resources without screenshots" data-result-list>
-          {textResources.map(({ resource, category }) => (
-            <ResourceCard {...resource} category={category} />
-          ))}
-        </ul>
-      )}
-    </div>
-  </section>
-  <HomeFaq total={resources.length} collections={collections.length} />
-  <Fragment slot="overlays">
-    <button class="back-to-top" type="button" aria-label="Back to top" data-back-to-top hidden>
-      <ArrowUp size={21} aria-hidden="true" focusable="false" />
-    </button>
-    <SearchPalette quickTopics={quickTopics} />
-  </Fragment>
+  <Gallery active="" />
+  <GalleryOverlays slot="overlays" />
 </SiteLayout>
-
-<style>
-  .intro {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    grid-template-rows: 1fr auto auto;
-    align-items: end;
-    gap: clamp(1.5rem, 2.5vw, 2.25rem) 2rem;
-    margin-block: clamp(1.75rem, 2.5vw, 2.5rem) clamp(2.5rem, 3.75vw, 4rem);
-  }
-  h1 {
-    font-size: clamp(2.4rem, 5.6vw, 5rem);
-    line-height: 1.02;
-    letter-spacing: -.049em;
-    word-spacing: .035em;
-    font-weight: 590;
-  }
-  .lead { max-width: 32rem; margin-top: -.75rem; font-size: 1.125rem; line-height: 1.55; color: var(--color-muted); text-wrap: pretty; }
-  .art {
-    grid-row: 1 / 4;
-    grid-column: 2;
-    align-self: center;
-    justify-self: center;
-    width: min(93%, 27rem);
-    margin-block: -1rem;
-  }
-  search {
-    display: flex;
-    align-items: center;
-    width: min(100%, 33rem);
-    gap: .875rem;
-    padding-inline: 1.125rem .5rem;
-    background: var(--color-surface);
-    border-radius: 1rem;
-    border: 1px solid var(--color-line);
-    box-shadow: 0 2px 3px rgb(24 36 45 / 4%), 0 6px 18px -10px rgb(24 36 45 / 12%);
-  }
-  search:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 1px; }
-  input { min-width: 0; min-height: 3.5rem; flex: 1; font-size: 1.0625rem; }
-  input::placeholder { color: var(--color-muted); }
-  search button { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding-inline: .375rem; cursor: pointer; }
-  kbd {
-    display: grid;
-    min-width: 1.625rem;
-    min-height: 1.625rem;
-    padding-inline: .25rem;
-    place-items: center;
-    color: var(--color-muted);
-    background-color: var(--color-paper);
-    border: 1px solid var(--color-line);
-    box-shadow: 0 1px 0 var(--color-line);
-    border-radius: .375rem;
-    font: 550 .875rem var(--font-sans);
-  }
-  search button:hover kbd { color: var(--color-accent); background: var(--color-accent-soft); }
-  .gallery { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-  .previews { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .gallery[data-list] .previews { display: block; }
-  .gallery[data-list] .previews, .compact { border-top: 1px solid var(--color-line); }
-  .gallery:not([data-list]) .previews:not([hidden]) + .compact { margin-top: 2rem; }
-  .empty-state { padding: 4rem 0 7rem; text-align: center; }
-  h3 { font-size: 1.875rem; font-weight: 580; letter-spacing: -.05em; }
-  .back-to-top {
-    position: fixed;
-    z-index: 1;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    left: max(1rem, env(safe-area-inset-left));
-    display: grid;
-    place-items: center;
-    width: 2.875rem;
-    aspect-ratio: 1;
-    cursor: pointer;
-    color: white;
-    background: var(--color-accent);
-    border-radius: 50%;
-    border: 1px solid var(--color-line);
-    box-shadow: var(--panel-shadow);
-  }
-  .back-to-top:hover { background: var(--color-forest); }
-
-  @media (scripting: none) {
-    search, :global([data-filters]) { display: none; }
-    .intro { align-items: center; grid-template-rows: auto; }
-    .art { grid-row: 1; }
-  }
-  @media (width < 64rem) {
-    .previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .art { width: 100%; }
-  }
-  @media (width >= 64rem) and (height < 58rem) {
-    .intro { margin-block: 1.5rem 2rem; row-gap: 1.75rem; }
-    h1 { font-size: min(5.6vw, 4.5rem); }
-    .art { width: min(90%, 24rem); }
-  }
-  @media (width < 48rem) {
-    .intro { grid-template-columns: 1.45fr 1fr; column-gap: .75rem; margin-block: 1.75rem 2rem; align-items: center; }
-    h1 { font-size: clamp(2rem, 6vw, 2.875rem); }
-    .lead { grid-column: 1 / -1; margin-top: -.5rem; font-size: 1rem; }
-    search { grid-column: 1 / -1; width: 100%; padding-inline: .875rem .375rem; gap: .6rem; }
-    input { min-height: 3.125rem; font-size: 1rem; }
-    .art { grid-row: 1; }
-  }
-  @media (width < 40rem) {
-    .intro { grid-template-columns: 1.3fr 1fr; gap: 1.5rem .375rem; margin-block: 1.25rem 1.5rem; }
-    h1 { font-size: clamp(1.65rem, 8.2vw, 3.25rem); }
-    .previews { grid-template-columns: 1fr; gap: 1.5rem; }
-    kbd { font-size: .75rem; min-width: 1.35rem; min-height: 1.45rem; }
-  }
-</style>
