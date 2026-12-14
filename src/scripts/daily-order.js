@@ -4,7 +4,10 @@
   const newDays = 14;
   const dayMs = 86_400_000;
 
-  /** Sites added in the last 14 days come first, newest first. The rest are shuffled with the UTC date as the seed. */
+  /**
+   * The pick of the day comes first: the first shuffled site with a screenshot that isn't new.
+   * Then sites added in the last 14 days, newest first, then the rest, shuffled with the UTC date as the seed.
+   */
   function dailyOrder(items, date) {
     const today = Date.parse(`${date}T00:00:00Z`);
     const isNew = (item) => today - Date.parse(`${item.added}T00:00:00Z`) < newDays * dayMs;
@@ -24,26 +27,28 @@
       const other = Math.floor(random() * (index + 1));
       [rest[index], rest[other]] = [rest[other], rest[index]];
     }
-    return { fresh, rest };
+    const pickIndex = rest.findIndex((item) => item.preview);
+    const pick = pickIndex < 0 ? undefined : rest.splice(pickIndex, 1)[0];
+    return { pick, fresh, rest };
   }
 
   /** Puts the cards in today's order, labels new sites and moves the pick of the day. */
   function applyDailyOrder(gallery, date = new Date().toISOString().slice(0, 10)) {
     try {
-      const cards = [...gallery.querySelectorAll('[data-resource]')].map((element) => ({ element, added: element.dataset.added }));
-      const { fresh, rest } = dailyOrder(cards, date);
-      const ordered = [...fresh, ...rest];
+      const cards = [...gallery.querySelectorAll('[data-resource]')]
+        .map((element) => ({ element, added: element.dataset.added, preview: Boolean(element.querySelector('img')) }));
+      const { pick, fresh, rest } = dailyOrder(cards, date);
+      const ordered = [...(pick ? [pick] : []), ...fresh, ...rest];
       ordered.forEach(({ element }, index) => { element.dataset.order = String(index); });
       for (const group of gallery.querySelectorAll('[data-result-list]')) {
         group.append(...ordered.map(({ element }) => element).filter((element) => element.parentElement === group));
       }
       for (const { element } of ordered) element.querySelector('[data-new]').hidden = !fresh.some((card) => card.element === element);
 
-      const previews = rest.map(({ element }) => element).filter((element) => element.querySelector('img'));
       const badge = gallery.querySelector('[data-daily-pick]');
-      if (badge && previews[0]) {
+      if (badge && pick) {
         badge.dateTime = badge.title = date;
-        previews[0].querySelector('[data-caption]').append(badge);
+        pick.element.querySelector('[data-caption]').append(badge);
         badge.hidden = false;
       }
 
