@@ -23,11 +23,7 @@ const items = await Promise.all(collection.resources.map(async (resource) => ({
 })));
 const withPreview = items.filter(({ preview }) => preview);
 const withoutPreview = items.filter(({ preview }) => !preview);
-const showPricing = collection.resources.some(({ facts }) => facts.pricing);
-const showWorksWith = collection.resources.some(({ facts }) => facts.worksWith);
-const others = collections.filter(({ id }) => id !== collection.id);
 const resourcePath = (slug: string) => `${base}resources/${collection.id}/${slug}/`;
-const summary = (text: string) => text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
 
 const absolute = (path: string) => new URL(path, Astro.site).toString();
 const pageUrl = absolute(collectionPath(base, collection.slug));
@@ -88,48 +84,6 @@ const structuredData = JSON.stringify({
     )}
   </section>
 
-  <section class="glance" aria-labelledby="glance-heading">
-    <h2 id="glance-heading">All {count} at a glance</h2>
-    <div class="table-wrap">
-      <table>
-        <caption class="sr-only">{heading} on Inspirary, with a one-line summary and tags for each</caption>
-        <thead>
-          <tr>
-            <th scope="col">Resource</th>
-            <th scope="col">What it is</th>
-            {showPricing && <th scope="col">Pricing</th>}
-            {showWorksWith && <th scope="col">Works with</th>}
-            <th scope="col">Tags</th>
-          </tr>
-        </thead>
-        <tbody>
-          {collection.resources.map((resource) => (
-            <tr>
-              <th scope="row"><a href={resourcePath(resource.slug)}>{resource.name}</a></th>
-              <td>{summary(resource.descriptionText)}</td>
-              {showPricing && <td>{resource.facts.pricing ?? 'Not checked'}</td>}
-              {showWorksWith && <td>{resource.facts.worksWith?.join(', ') ?? 'Not checked'}</td>}
-              <td>{resource.tags.join(', ')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <nav class="others" aria-labelledby="others-heading">
-    <h2 id="others-heading">More collections</h2>
-    <ul>
-      {others.map((other) => (
-        <li>
-          <a href={collectionPath(base, other.slug)}>
-            <span>{collectionHeading(other.id, other.name).heading}</span>
-            <span class="count">{other.resources.length}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
   <script type="application/ld+json" set:html={structuredData} />
 </SiteLayout>
 
@@ -162,33 +116,6 @@ const structuredData = JSON.stringify({
   .previews { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .compact { border-top: 1px solid var(--color-line); }
   .previews + .compact { margin-top: 2rem; }
-  .glance { margin-top: clamp(3rem, 6vw, 5rem); }
-  h2 { font-size: clamp(1.6rem, 2.4vw, 2.25rem); font-weight: 580; line-height: 1.1; letter-spacing: -.04em; }
-  .table-wrap { margin-top: 1.25rem; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.5; }
-  thead th { font-weight: 600; text-align: left; color: var(--color-muted); }
-  th, td { padding: .75rem 1rem .75rem 0; vertical-align: top; border-bottom: 1px solid var(--color-line); }
-  tbody th { text-align: left; font-weight: 580; white-space: nowrap; }
-  tbody th a { color: var(--color-accent); }
-  tbody th a:hover { text-decoration: underline; text-underline-offset: .18em; }
-  td { color: var(--color-muted); }
-  td:last-child { min-width: 10rem; }
-  .others { margin-block: clamp(3rem, 6vw, 5rem); }
-  .others ul { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); margin-top: 1.25rem; }
-  .others a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    min-height: 3.25rem;
-    padding: .75rem 1rem;
-    border: 1px solid var(--color-line);
-    border-radius: .875rem;
-    background: var(--color-surface);
-    font-weight: 560;
-  }
-  .others a:hover { border-color: var(--color-accent); color: var(--color-accent); }
-  .count { color: var(--color-muted); font-size: .875rem; }
 
   @media (width < 64rem) {
     .previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
