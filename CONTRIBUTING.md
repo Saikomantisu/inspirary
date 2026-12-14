@@ -29,7 +29,7 @@ tags: relevant, searchable, topics
 A short description of the resource.
 ```
 
-`name`, `url`, `added`, and `tags` are required. Set `added` to the date you add the resource, as YYYY-MM-DD. Each category lists its newest resources first, and resources added on the same day are listed by name.
+`name`, `url`, `added`, and `tags` are required. Set `added` to the date you add the resource, as YYYY-MM-DD. On the site, resources added in the last 14 days are shown first with a New label, and the rest are shuffled once a day. Pages built for search engines and browsers without JavaScript list the newest first.
 
 `summary`, `pricing`, `license`, and `works-with` are optional, so delete any line you don't fill. Summary completes the page title, as in "Reicon: open source SVG icons · Inspirary", so keep it short and lowercase. Only fill pricing, license, and works-with after checking them on the resource's own site or source repository, and leave a line out rather than guess. Pricing is `Free`, `Free and paid`, or `Paid`. Works-with lists frameworks or tools, separated by commas. Tags are separated by commas. Any other field fails the build.
 

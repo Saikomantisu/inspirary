@@ -5,9 +5,9 @@ import LibraryFolder from './LibraryFolder.astro';
 import ResourceCard from './ResourceCard.astro';
 import SponsorStrip from './SponsorStrip.astro';
 import { collections } from '../lib/collections';
-import { dailyPick } from '../lib/daily-pick';
 import { galleryPages } from '../lib/gallery-pages';
 import { getGalleryPreview } from '../lib/resource-previews';
+import dailyOrderScript from '../scripts/daily-order.js?raw';
 
 interface Props {
   /** Collection id of the active tab, or an empty string for All. */
@@ -21,11 +21,9 @@ const page = pages.find(({ id }) => id === active)!;
 const shown = (category: string) => !active || category === active;
 const resources = await Promise.all(collections.flatMap((category) => category.resources
   .map(async (resource) => ({ resource, category, preview: await getGalleryPreview(category.id, resource.slug) }))));
+// The HTML lists sites newest first. The inline script below switches to today's order.
 const screenshotResources = resources.filter(({ preview }) => preview);
-const pick = dailyPick(screenshotResources.length);
-if (pick.index > 0) screenshotResources.unshift(screenshotResources.splice(pick.index, 1)[0]);
 const textResources = resources.filter(({ preview }) => !preview);
-const eagerCards = new Set(screenshotResources.filter(({ category }) => shown(category.id)).slice(0, 6).map(({ resource }) => resource));
 const visibleCount = resources.filter(({ category }) => shown(category.id)).length;
 const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].sort();
 ---
@@ -77,7 +75,8 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
       <button class="active-filter" type="button" data-clear="query" hidden>Clear search</button>
     </div>
   </div>
-  <div class="gallery" data-results data-pick-index={pick.index}>
+  <noscript><style is:inline>.gallery[data-daily-order] { visibility: visible !important; }</style></noscript>
+  <div class="gallery" data-results data-daily-order>
     {screenshotResources.length > 0 && (
       <ul class="previews" aria-label="Resources with screenshots" data-result-list hidden={!screenshotResources.some(({ category }) => shown(category.id))}>
         {screenshotResources.map(({ resource, category, preview }, index) => (
@@ -85,8 +84,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
             {...resource}
             category={category}
             preview={preview}
-            eager={eagerCards.has(resource)}
-            pickDate={index === 0 ? pick.date : undefined}
+            pick={index === 0}
             hidden={!shown(category.id)}
           />
         ))}
@@ -100,10 +98,13 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
       </ul>
     )}
   </div>
+  <script is:inline set:html={`${dailyOrderScript}inspiraryDailyOrder.apply(document.currentScript.previousElementSibling);`} />
 </section>
 <script type="application/json" id="gallery-pages" set:html={JSON.stringify(pages).replace(/</g, '\\u003c')} />
 
 <style>
+  /* Hidden for the moment before the inline script puts the cards in today's order. */
+  .gallery[data-daily-order] { visibility: hidden; }
   .crumbs { margin-top: 1.25rem; font-size: .9375rem; }
   .crumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; }
   .crumbs li + li::before { content: '/'; margin-right: .5rem; color: var(--color-muted); }
