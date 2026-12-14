@@ -5,7 +5,6 @@ import ArrowLeft from 'reicon-astro/icons/ArrowLeft.astro';
 import ArrowRight from 'reicon-astro/icons/ArrowRight.astro';
 import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
 import FolderOpen from 'reicon-astro/icons/FolderOpen.astro';
-import SearchZoomIn from 'reicon-astro/icons/SearchZoomIn.astro';
 import ResourceCard from '../../../components/ResourceCard.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { collectionPath } from '../../../lib/collection-pages';
@@ -70,7 +69,7 @@ const breadcrumbs = JSON.stringify({
       <h1>{resource.name}</h1>
     </header>
     {preview && (
-      <a href={preview.src} class="screenshot" aria-label={`Open full-resolution screenshot of ${resource.name} at ${domain}`}>
+      <a href={resource.url} class="screenshot" target="_blank" rel="noopener" aria-label={`Visit ${resource.name} at ${domain}`}>
         <span class="domain">{domain}</span>
         <span class="image">
           <Image
@@ -80,7 +79,6 @@ const breadcrumbs = JSON.stringify({
             loading="eager"
             decoding="async"
           />
-          <span class="zoom"><SearchZoomIn size={22} aria-hidden="true" focusable="false" /></span>
         </span>
       </a>
     )}
@@ -189,7 +187,6 @@ const breadcrumbs = JSON.stringify({
     grid-area: 1 / 2 / 3 / 3;
     align-self: center;
     min-width: 0;
-    cursor: zoom-in;
     color: var(--color-accent);
     border-radius: .75rem;
   }
@@ -215,19 +212,6 @@ const breadcrumbs = JSON.stringify({
     box-shadow: 0 2px 0 var(--color-line);
   }
   img { width: 100%; height: auto; border-radius: .625rem; }
-  .zoom {
-    position: absolute;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    box-shadow: var(--panel-shadow);
-    background: var(--color-surface);
-  }
-  .screenshot:is(:hover, :focus-visible) .zoom { background: var(--color-accent); color: var(--color-surface); }
   article:not(.has-preview) { grid-template-columns: 1fr 1.2fr; }
   article:not(.has-preview) header { align-self: start; }
   section { padding-block: 2rem 5rem; border-top: 1px solid var(--color-line); }
@@ -244,7 +228,6 @@ const breadcrumbs = JSON.stringify({
   }
   @media (width < 45rem) {
     .suggestions { grid-template-columns: 1fr; gap: 1.75rem; }
-    .zoom { bottom: .875rem; right: .875rem; }
     .description { font-size: 1rem; }
     .more a { gap: .25rem; font-size: .875rem; }
     .tags a { min-height: 2.75rem; }

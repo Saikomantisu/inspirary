@@ -25,6 +25,13 @@ jobs:
       - name: Load reviewed website previews
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         run: node --import tsx scripts/preview-catalog.mjs restore
+      - name: Reuse resized screenshots
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: astro-images-${{ hashFiles('src/lib/resource-previews.ts', 'package-lock.json') }}-${{ github.run_id }}
+          restore-keys: astro-images-${{ hashFiles('src/lib/resource-previews.ts', 'package-lock.json') }}-
       - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
