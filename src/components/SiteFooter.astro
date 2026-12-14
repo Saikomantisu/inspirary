@@ -65,7 +65,7 @@ const library = [
           <img src={`${gallery}inspirary-logo.png`} alt="" width="112" height="112" />
           Inspirary
         </a>
-        <p>A curated library of design resources.</p>
+        <p>A curated library of design resources. <a class="about" href={`${gallery}about/`}>About Inspirary</a></p>
       </div>
       <nav aria-label="Collections">
         <ul style={`--rows: ${Math.ceil(library.length / 2)}`}>
@@ -211,6 +211,7 @@ const library = [
     line-height: 1.25;
     letter-spacing: -.02em;
   }
+  .about { color: var(--color-cream); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; white-space: nowrap; }
   .count { color: #c2dace; font: .875rem/1.4 ui-monospace, monospace; }
   .cover a:focus-visible { outline-color: var(--color-lime); }
   .cover a:is(:hover, :focus-visible), li a:is(:hover, :focus-visible) .count { color: var(--color-lime); }

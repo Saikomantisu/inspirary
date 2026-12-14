@@ -1,7 +1,6 @@
 ---
 import Search from 'reicon-astro/icons/Search.astro';
 import DirectoryFilters from './DirectoryFilters.astro';
-import HomeFaq from './HomeFaq.astro';
 import LibraryFolder from './LibraryFolder.astro';
 import ResourceCard from './ResourceCard.astro';
 import SponsorStrip from './SponsorStrip.astro';
@@ -102,7 +101,6 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
     )}
   </div>
 </section>
-{!active && <div data-home-only><HomeFaq total={resources.length} collections={collections.length} /></div>}
 <script type="application/json" id="gallery-pages" set:html={JSON.stringify(pages).replace(/</g, '\\u003c')} />
 
 <style>
