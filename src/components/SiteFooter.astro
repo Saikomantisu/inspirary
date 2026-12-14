@@ -3,6 +3,7 @@ import ArrowUpRight from 'reicon-astro/icons/ArrowUpRight.astro';
 import Github from 'reicon-astro/icons/Github.astro';
 import Heart from 'reicon-astro/icons/Heart.astro';
 import Plus from 'reicon-astro/icons/Plus.astro';
+import { collectionPath } from '../lib/collection-pages';
 import { collections } from '../lib/collections';
 import { repository } from '../lib/sponsors';
 
@@ -15,9 +16,9 @@ const projectLinks = [
 const resourceCount = collections.reduce((count, collection) => count + collection.resources.length, 0);
 const library = [
   { name: 'All resources', href: gallery, count: resourceCount },
-  ...collections.map(({ id, name, resources }) => ({
+  ...collections.map(({ slug, name, resources }) => ({
     name,
-    href: `${gallery}?category=${encodeURIComponent(id)}`,
+    href: collectionPath(gallery, slug),
     count: resources.length,
   })),
 ];
