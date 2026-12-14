@@ -76,7 +76,7 @@ const tags = [...new Set(resources.flatMap(({ resource }) => resource.tags))].so
     </div>
   </div>
   <noscript><style is:inline>.gallery[data-daily-order] { visibility: visible !important; }</style></noscript>
-  <div class="gallery" data-results data-daily-order>
+  <div class="gallery" data-results data-daily-order data-active={active}>
     {screenshotResources.length > 0 && (
       <ul class="previews" aria-label="Resources with screenshots" data-result-list hidden={!screenshotResources.some(({ category }) => shown(category.id))}>
         {screenshotResources.map(({ resource, category, preview }, index) => (
