@@ -1,5 +1,6 @@
 import { animate } from 'motion/mini';
 import { dailyPick } from '../lib/daily-pick';
+import type { GalleryPage } from '../lib/gallery-pages';
 import { findResources, indexResource, normalize } from '../lib/resource-search';
 import { setupSearchPalette } from './search-palette';
 
@@ -26,13 +27,20 @@ const clearFilters = empty.querySelector<HTMLButtonElement>('[data-clear="filter
 const clearSearch = empty.querySelector<HTMLButtonElement>('[data-clear="query"]')!;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-type Facet = 'category' | 'tag';
-type Controls = Record<Facet, Map<string, HTMLInputElement>>;
-
-const controls: Controls = { category: new Map(), tag: new Map() };
-for (const input of form.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
-  controls[input.name as Facet].set(input.value, input);
-}
+const pages: GalleryPage[] = JSON.parse(document.getElementById('gallery-pages')!.textContent!);
+const pageById = new Map(pages.map((page) => [page.id, page]));
+const pageByPath = new Map(pages.map((page) => [page.path, page]));
+const tabs = new Map([...form.querySelectorAll<HTMLAnchorElement>('[data-category-tab]')]
+  .map((tab) => [tab.dataset.categoryTab!, tab]));
+const builtCategory = [...tabs].find(([, tab]) => tab.getAttribute('aria-current') === 'page')?.[0] ?? '';
+const tagControls = new Map([...form.querySelectorAll<HTMLInputElement>('input[name="tag"]')]
+  .map((input) => [input.value, input]));
+const pageHeading = document.querySelector<HTMLElement>('[data-page-heading]')!;
+const pageLead = document.querySelector<HTMLElement>('[data-page-lead]')!;
+const crumbs = document.querySelector<HTMLElement>('[data-crumbs]')!;
+const crumbCurrent = crumbs.querySelector<HTMLElement>('[data-crumb-current]')!;
+const homeOnly = document.querySelector<HTMLElement>('[data-home-only]');
+let category = builtCategory;
 
 const clearFacet = {
   category: active.querySelector<HTMLButtonElement>('[data-clear="category"]')!,
@@ -59,29 +67,67 @@ let filterReveal: ReturnType<typeof animate> | undefined;
 let filterPress: ReturnType<typeof animate> | undefined;
 const feedbackEase: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-function selectFacet(facet: Facet, value: string) {
-  (controls[facet].get(value) ?? controls[facet].get('')!).checked = true;
+function selectTag(value: string) {
+  (tagControls.get(value) ?? tagControls.get('')!).checked = true;
+}
+
+function selectCategory(value: string) {
+  category = pageById.has(value) ? value : '';
+  for (const [id, tab] of tabs) {
+    if (id === category) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
+function setMeta(selector: string, value: string) {
+  document.querySelector(selector)?.setAttribute(selector.startsWith('link') ? 'href' : 'content', value);
+}
+
+// Each tab has its own page. Swap the heading and page details along with the grid.
+function showPage(page: GalleryPage) {
+  if (pageHeading.dataset.page === page.id) return;
+  pageHeading.dataset.page = page.id;
+  pageHeading.innerHTML = page.heading;
+  pageLead.textContent = page.lead;
+  crumbs.hidden = !page.id;
+  crumbCurrent.textContent = page.name;
+  if (homeOnly) homeOnly.hidden = Boolean(page.id);
+  document.title = page.title;
+  const url = new URL(page.path, location.origin).href;
+  setMeta('link[rel="canonical"]', url);
+  setMeta('meta[property="og:url"]', url);
+  for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) setMeta(selector, page.title);
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) setMeta(selector, page.description);
 }
 
 function restoreLocation() {
-  const params = new URL(location.href).searchParams;
+  const url = new URL(location.href);
+  const params = url.searchParams;
   const query = params.get('q') ?? '';
   // The URL holds the trimmed query. Keep a trailing space typed before pageshow.
   if (queryField.value.trim() !== query) queryField.value = query;
   setView(Boolean(history.state?.list));
-  selectFacet('category', params.get('category') ?? '');
-  selectFacet('tag', params.get('tag') ?? '');
+  let page = pageByPath.get(url.pathname) ?? pageById.get(builtCategory)!;
+  // Old links used ?category=. Move them to the collection's own path.
+  const legacy = params.get('category');
+  if (legacy !== null) {
+    page = pageById.get(legacy) ?? page;
+    params.delete('category');
+    url.pathname = page.path;
+    history.replaceState(history.state, '', url);
+  }
+  selectCategory(page.id);
+  selectTag(params.get('tag') ?? '');
   updateDirectory();
 }
 
-function categoryName(category: string) {
-  return controls.category.get(category)?.labels?.[0]?.textContent?.trim() ?? category;
+function categoryName(id: string) {
+  return pageById.get(id)?.name ?? id;
 }
 
 function updateDirectory(historyMode?: 'replace' | 'push') {
   const data = new FormData(form);
   const query = queryField.value.trim();
-  const category = String(data.get('category') ?? '');
   const tag = String(data.get('tag') ?? '');
   const categoryLabel = categoryName(category);
   const matchingCards = findResources(cards, query, category, tag);
@@ -131,9 +177,13 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   window.clearTimeout(announceTimer);
   announceTimer = window.setTimeout(() => { status.textContent = `${resultText} found`; }, 200);
 
+  const page = pageById.get(category)!;
+  showPage(page);
   if (historyMode) {
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ q: query, category, tag })) {
+    url.pathname = page.path;
+    url.searchParams.delete('category');
+    for (const [key, value] of Object.entries({ q: query, tag })) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
@@ -174,6 +224,15 @@ for (const button of viewButtons) {
 }
 
 form.addEventListener('submit', (event) => event.preventDefault());
+for (const [id, tab] of tabs) {
+  tab.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (id === category) return;
+    selectCategory(id);
+    updateDirectory('push');
+  });
+}
 queryField.addEventListener('input', () => updateDirectory('replace'));
 tagSearch.addEventListener('input', filterTags);
 form.addEventListener('change', (event) => {
@@ -245,8 +304,8 @@ for (const button of [clearFacet.category, clearFacet.tag, clearFilters, clearSe
   button.addEventListener('click', () => {
     const action = button.dataset.clear;
     if (action === 'query') queryField.value = '';
-    if (action === 'filters' || action === 'category') selectFacet('category', '');
-    if (action === 'filters' || action === 'tag') selectFacet('tag', '');
+    if (action === 'filters' || action === 'category') selectCategory('');
+    if (action === 'filters' || action === 'tag') selectTag('');
     queryField.focus({ preventScroll: true });
     updateDirectory(action === 'query' ? 'replace' : 'push');
   });
@@ -281,7 +340,7 @@ setupSearchPalette({
   currentQuery: () => queryField.value,
   find(query) {
     const data = new FormData(form);
-    return findResources(cards, query, String(data.get('category') ?? ''), String(data.get('tag') ?? '')).map((card) => ({
+    return findResources(cards, query, category, String(data.get('tag') ?? '')).map((card) => ({
       name: card.title,
       category: categoryName(card.category),
       href: card.link.href,

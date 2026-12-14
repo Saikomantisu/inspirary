@@ -1,11 +1,11 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import ArrowRight from 'reicon-astro/icons/ArrowRight.astro';
-import ResourceCard from '../../components/ResourceCard.astro';
+import Gallery from '../../components/Gallery.astro';
+import GalleryOverlays from '../../components/GalleryOverlays.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { collectionHeading, collectionPath } from '../../lib/collection-pages';
 import { collections } from '../../lib/collections';
-import { getGalleryPreview } from '../../lib/resource-previews';
+import { galleryPages } from '../../lib/gallery-pages';
 
 export const getStaticPaths = (() => collections.map((collection) => ({
   params: { collection: collection.slug },
@@ -14,15 +14,10 @@ export const getStaticPaths = (() => collections.map((collection) => ({
 
 const { collection } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
 const base = import.meta.env.BASE_URL;
-const { heading, title } = collectionHeading(collection.id, collection.name);
+const { heading } = collectionHeading(collection.id, collection.name);
+const page = galleryPages(base).find(({ id }) => id === collection.id)!;
 const count = collection.resources.length;
-const lead = `${collection.intro} Inspirary lists ${count} of them, each visited and described by hand.`;
-const items = await Promise.all(collection.resources.map(async (resource) => ({
-  resource,
-  preview: await getGalleryPreview(collection.id, resource.slug),
-})));
-const withPreview = items.filter(({ preview }) => preview);
-const withoutPreview = items.filter(({ preview }) => !preview);
+const lead = page.lead;
 const resourcePath = (slug: string) => `${base}resources/${collection.id}/${slug}/`;
 
 const absolute = (path: string) => new URL(path, Astro.site).toString();
@@ -53,75 +48,8 @@ const structuredData = JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 
-<SiteLayout title={`${title} · Inspirary`} description={lead} class="collection-page">
-  <nav class="crumbs" aria-label="Breadcrumb">
-    <ol>
-      <li><a href={base}>Inspirary</a></li>
-      <li aria-current="page">{collection.name}</li>
-    </ol>
-  </nav>
-  <header class="lead">
-    <h1>{heading}</h1>
-    <p>{lead}</p>
-    <a class="category" href={`${base}?category=${encodeURIComponent(collection.id)}`}>
-      Search and filter them in the gallery <ArrowRight size={17} aria-hidden="true" focusable="false" />
-    </a>
-  </header>
-
-  <section aria-labelledby="resources-heading">
-    <h2 class="sr-only" id="resources-heading">{collection.name}</h2>
-    {withPreview.length > 0 && (
-      <ul class="previews" aria-label={`${collection.name} with screenshots`}>
-        {withPreview.map(({ resource, preview }, index) => (
-          <ResourceCard {...resource} category={collection} preview={preview} eager={index < 3} />
-        ))}
-      </ul>
-    )}
-    {withoutPreview.length > 0 && (
-      <ul class="compact" aria-label={`${collection.name} without screenshots`}>
-        {withoutPreview.map(({ resource }) => <ResourceCard {...resource} category={collection} />)}
-      </ul>
-    )}
-  </section>
-
-  <script type="application/ld+json" set:html={structuredData} />
+<SiteLayout title={page.title} description={page.description} class="gallery-page">
+  <script type="application/ld+json" slot="head" set:html={structuredData} />
+  <Gallery active={collection.id} />
+  <GalleryOverlays slot="overlays" />
 </SiteLayout>
-
-<style>
-  .crumbs { margin-block: 1.25rem 0; font-size: .9375rem; }
-  .crumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .crumbs li + li::before { content: '/'; margin-right: .5rem; color: var(--color-muted); }
-  .crumbs a { color: var(--color-accent); }
-  .crumbs a:hover { text-decoration: underline; text-underline-offset: .18em; }
-  .crumbs [aria-current] { color: var(--color-muted); }
-  .lead { max-width: 46rem; margin-block: clamp(1.25rem, 2.5vw, 2rem) clamp(2rem, 4vw, 3.25rem); }
-  h1 {
-    font-size: clamp(2.5rem, 5vw, 4.25rem);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -.047em;
-    text-wrap: balance;
-  }
-  .lead p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted); text-wrap: pretty; }
-  .category {
-    display: inline-flex;
-    align-items: center;
-    gap: .375rem;
-    min-height: 2.75rem;
-    margin-top: .75rem;
-    font-weight: 570;
-    color: var(--color-accent);
-  }
-  .category:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .previews { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .compact { border-top: 1px solid var(--color-line); }
-  .previews + .compact { margin-top: 2rem; }
-
-  @media (width < 64rem) {
-    .previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (width < 40rem) {
-    .previews { grid-template-columns: 1fr; gap: 1.5rem; }
-    .lead p { font-size: 1.0625rem; }
-  }
-</style>
