@@ -18,7 +18,19 @@ interface Resource {
   descriptionHtml: string;
   descriptionText: string;
   tags: string[];
+  facts: ResourceFacts;
 }
+
+export interface ResourceFacts {
+  summary?: string;
+  pricing?: string;
+  license?: string;
+  worksWith?: string[];
+}
+
+// Optional lines between the description and the tags. Each is filled only after checking the resource's own site.
+const factFields = { Summary: 'summary', Pricing: 'pricing', License: 'license', 'Works with': 'worksWith' } as const;
+export const pricingValues = ['Free', 'Free and paid', 'Paid'];
 
 export function slugify(text: string) {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
@@ -62,7 +74,24 @@ export function parseCollection(file: string, source: string) {
       throw new Error(`${location}: finish the entry with comma-separated lowercase tags`);
     }
 
-    const description = body.slice(0, tagsLine).join('\n').trim();
+    const facts: ResourceFacts = {};
+    let descriptionEnd = tagsLine;
+    for (let line = tagsLine - 1; line >= 0; line -= 1) {
+      const fact = /^- \*\*([^*]+):\*\*\s+(.+)$/.exec(body[line]);
+      if (!fact) break;
+      const key = factFields[fact[1] as keyof typeof factFields];
+      if (!key) throw new Error(`${location}: unknown field "${fact[1]}"; use ${Object.keys(factFields).join(', ')} or Tags`);
+      if (key in facts) throw new Error(`${location}: "${fact[1]}" appears twice`);
+      const value = fact[2].trim();
+      if (key === 'pricing' && !pricingValues.includes(value)) {
+        throw new Error(`${location}: set Pricing to ${pricingValues.join(', ')}`);
+      }
+      if (key === 'worksWith') facts.worksWith = value.split(',').map((item) => item.trim()).filter(Boolean);
+      else facts[key] = value;
+      descriptionEnd = line;
+    }
+
+    const description = body.slice(0, descriptionEnd).join('\n').trim();
     if (!description) throw new Error(`${location}: add a resource description`);
     const slug = slugify(title) || new URL(url).hostname;
     if (slugs.has(slug)) throw new Error(`${location}: duplicate resource name for gallery route: ${title}`);
@@ -70,7 +99,7 @@ export function parseCollection(file: string, source: string) {
     const descriptionText = markdown.parse(description, {}).flatMap((token) =>
       (token.children ?? []).map((child) => child.content),
     ).join(' ');
-    return { name: title, slug, url, descriptionHtml: markdown.render(description), descriptionText, tags: [...new Set(tags)] };
+    return { name: title, slug, url, descriptionHtml: markdown.render(description), descriptionText, tags: [...new Set(tags)], facts };
   });
 
   return { id: file.split('/').at(-1)!.replace(/\.md$/, ''), name, slug: slugify(name), intro, resources };

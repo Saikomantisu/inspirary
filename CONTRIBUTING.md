@@ -17,8 +17,14 @@ Use this format:
 
 A short description of the resource.
 
+- **Summary:** a few words for the page title
+- **Pricing:** Free and paid
+- **License:** MIT
+- **Works with:** React, Vue
 - **Tags:** relevant, searchable, topics
 ```
+
+Summary, Pricing, License, and Works with are optional and go between the description and the tags, in any order. Summary completes the page title, as in "Reicon: open source SVG icons · Inspirary", so keep it short and lowercase. Only fill Pricing, License, and Works with after checking them on the resource's own site or source repository, and leave a line out rather than guess. Pricing is `Free`, `Free and paid`, or `Paid`. Works with lists frameworks or tools, separated by commas.
 
 Prefer curated, useful resources over long lists of unexplained links. If access requires an account or payment, mention any limits you have verified without including prices that can quickly become outdated.
 

@@ -38,3 +38,18 @@ test('rejects collection names that would clash with other pages', () => {
     'two.md': `# Icons\n\n${entry('https://example.org')}`,
   }), /two.md: collection heading matches one.md/);
 });
+
+test('reads optional facts between the description and the tags', () => {
+  const facts = '- **Summary:** example UI kit\n- **Pricing:** Free and paid\n- **License:** MIT\n- **Works with:** React, Vue\n';
+  const collection = parseCollection('components.md', `# Components\n\n${entry().replace('- **Tags:**', `${facts}- **Tags:**`)}`);
+  const [resource] = collection.resources;
+  assert.deepEqual(resource.facts, { summary: 'example UI kit', pricing: 'Free and paid', license: 'MIT', worksWith: ['React', 'Vue'] });
+  assert.doesNotMatch(resource.descriptionHtml, /Pricing|Summary/);
+  assert.deepEqual(parseCollection('components.md', `# Components\n\n${entry()}`).resources[0].facts, {});
+});
+
+test('rejects unknown fact fields and pricing values', () => {
+  const withLine = (line: string) => `# Components\n\n${entry().replace('- **Tags:**', `${line}\n- **Tags:**`)}`;
+  assert.throws(() => parseCollection('components.md', withLine('- **Price:** Free')), /unknown field "Price"/);
+  assert.throws(() => parseCollection('components.md', withLine('- **Pricing:** $9 a month')), /set Pricing to/);
+});
