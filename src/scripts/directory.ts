@@ -140,7 +140,16 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   const filtered = Boolean(query || hasFilters);
 
   form.toggleAttribute('data-filtered', filtered);
-  if (pickBadge?.dateTime) pickBadge.hidden = filtered;
+  // All shows the site-wide pick first. A big tab shows its own pick first. Search and tags show none.
+  const pick = pickBadge?.dateTime && !query && !tag
+    ? matchingCards.find(({ element }) => element.dataset.pick?.split(' ').includes(category || 'all'))
+    : undefined;
+  if (pickBadge) pickBadge.hidden = !pick;
+  if (pick) {
+    pick.element.querySelector('[data-caption]')!.append(pickBadge!);
+    matchingCards.splice(matchingCards.indexOf(pick), 1);
+    matchingCards.unshift(pick);
+  }
 
   const visibleCards = new Set(matchingCards);
   for (const card of cards) card.element.hidden = !visibleCards.has(card);
