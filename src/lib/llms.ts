@@ -1,6 +1,4 @@
-import type { parseCollection } from './catalog';
-
-type Collection = ReturnType<typeof parseCollection>;
+import type { Collection } from './catalog';
 
 export function resourcePath(base: string, categoryId: string, slug: string) {
   return `${base}resources/${categoryId}/${slug}/`;
