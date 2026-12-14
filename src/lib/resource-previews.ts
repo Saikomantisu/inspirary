@@ -25,11 +25,6 @@ export function previewImageOptions(src: ImageMetadata) {
   };
 }
 
-export async function getZoomPreview(src: ImageMetadata) {
-  const image = await getImage({ src, width: Math.min(1920, widthOf(src)), format: 'webp', quality: 85 });
-  return image.src;
-}
-
 export async function getGalleryPreview(category: string, slug: string) {
   const original = getResourcePreview(category, slug);
   if (!original) return;
