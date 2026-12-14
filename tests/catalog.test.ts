@@ -23,7 +23,6 @@ test('lists resources newest first, then by name, and reads the collection intro
     '../../collections/components-and-patterns/older.md': resource({ name: 'Older', url: 'https://older.dev/', added: '2026-10-01' }),
     '../../collections/components-and-patterns/zeta.md': resource({ name: 'Zeta', url: 'https://zeta.dev/' }),
     '../../collections/components-and-patterns/alpha.md': resource({ name: 'Alpha', url: 'https://alpha.dev/' }),
-    '../../collections/TEMPLATE.md': resource(),
   });
   assert.equal(collection.id, 'components-and-patterns');
   assert.equal(collection.slug, 'components');
@@ -80,6 +79,6 @@ test('rejects unknown fields and pricing values', () => {
 });
 
 test('the template is a valid resource', () => {
-  const item = parseResource('collections/assets/site-name.md', readFileSync(new URL('../collections/TEMPLATE.md', import.meta.url), 'utf8'));
+  const item = parseResource('collections/assets/site-name.md', readFileSync(new URL('../.github/resource-template.md', import.meta.url), 'utf8'));
   assert.equal(item.name, 'Site Name');
 });

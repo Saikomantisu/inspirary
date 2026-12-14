@@ -34,7 +34,6 @@ const factFields = { summary: 'summary', pricing: 'pricing', license: 'license',
 const requiredFields = ['name', 'url', 'added', 'tags'];
 const fieldNames = [...requiredFields.slice(0, 3), ...Object.keys(factFields), 'tags'];
 export const pricingValues = ['Free', 'Free and paid', 'Paid'];
-export const templateFile = 'collections/TEMPLATE.md';
 
 export function slugify(text: string) {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
@@ -125,7 +124,6 @@ export function parseCollections(files: Record<string, string>) {
   const folders = new Map<string, { readme?: [string, string]; resources: Resource[] }>();
   for (const [key, source] of Object.entries(files)) {
     const file = key.slice(key.lastIndexOf('collections/'));
-    if (file === templateFile) continue;
     const parts = file.split('/');
     if (parts.length !== 3 || !file.endsWith('.md')) {
       throw new Error(`${file}: move this file into a collection folder, such as collections/assets/`);

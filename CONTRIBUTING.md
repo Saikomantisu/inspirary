@@ -8,7 +8,7 @@ Each resource is one Markdown file in its category folder, such as `collections/
 
 1. Check the collection for an existing entry with the same name or URL.
 2. Visit the resource and confirm that the link works and its content fits this collection.
-3. Copy [`collections/TEMPLATE.md`](collections/TEMPLATE.md) into the most relevant category folder. Give each resource one primary category and use tags for overlapping topics.
+3. Copy [the resource template](.github/resource-template.md) into the most relevant category folder. Give each resource one primary category and use tags for overlapping topics.
 4. Name the file after the resource: lowercase, with hyphens for spaces and punctuation, such as `shadcn-studio.md` for shadcn/studio. The build tells you the expected name if it doesn't match.
 5. Write a short description in your own words below the front matter. Explain what someone can use it for.
 
