@@ -1,0 +1,45 @@
+---
+import { repository } from '../lib/sponsors';
+
+interface Props {
+  total: number;
+  collections: number;
+}
+
+const { total, collections } = Astro.props;
+---
+
+<section class="faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">About Inspirary</h2>
+  <div class="questions">
+    <div>
+      <h3>What is Inspirary?</h3>
+      <p>Inspirary is a free, open source directory of hand-picked design resources for designers and developers. It lists {total} resources in {collections} collections: galleries of websites, apps, and page sections for inspiration, plus component libraries, icons, fonts, and images to build with.</p>
+    </div>
+    <div>
+      <h3>How are resources picked?</h3>
+      <p>Each resource is visited before it’s added and gets a short description written by hand. It goes in one collection, with tags for the topics it also covers. Limits on free access are only mentioned once they’ve been checked.</p>
+    </div>
+    <div>
+      <h3>Is Inspirary free?</h3>
+      <p>Yes. Browsing needs no account, and the site and its collection files are open source under the MIT License. Some of the listed resources have paid plans, so check each site for its current pricing.</p>
+    </div>
+    <div>
+      <h3>How can I suggest a resource?</h3>
+      <p>Open a pull request or an issue on <a href={repository} target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in a new tab)</span></a>. The <a href={`${repository}/blob/master/CONTRIBUTING.md`} target="_blank" rel="noopener">contribution guide<span class="sr-only"> (opens in a new tab)</span></a> explains the format and how screenshots are added.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem); border-top: 1px solid var(--color-line); }
+  h2 { font-size: clamp(1.6rem, 2.4vw, 2.25rem); font-weight: 580; line-height: 1.1; letter-spacing: -.04em; }
+  .questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 5vw, 4rem); margin-top: 1.75rem; }
+  h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+  p { margin-top: .5rem; line-height: 1.62; color: var(--color-muted); text-wrap: pretty; }
+  a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .16em; }
+
+  @media (width < 48rem) {
+    .questions { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+</style>
