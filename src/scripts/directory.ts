@@ -1,8 +1,14 @@
 import { animate } from 'motion/mini';
-import { dailyPick } from '../lib/daily-pick';
 import type { GalleryPage } from '../lib/gallery-pages';
 import { findResources, indexResource, normalize } from '../lib/resource-search';
 import { setupSearchPalette } from './search-palette';
+
+declare global {
+  interface Window {
+    /** Set by src/scripts/daily-order.js, which Gallery.astro inlines. */
+    inspiraryDailyOrder?: { apply(gallery: HTMLElement, date?: string): void };
+  }
+}
 
 const form = document.querySelector<HTMLFormElement>('[data-filters]')!;
 const queryField = document.querySelector<HTMLInputElement>('#resource-search')!;
@@ -55,10 +61,10 @@ const cards = [...resultList.querySelectorAll<HTMLElement>('[data-resource]')].m
   return { element, link, title, preview, category: element.dataset.category ?? '', tags, search: indexResource(title, description, tags) };
 });
 
-// The HTML puts the pick first. Search and rotation use the original collection order.
-const buildPickIndex = Number(resultList.dataset.pickIndex);
-if (buildPickIndex > 0) cards.splice(buildPickIndex, 0, cards.shift()!);
-const previewCards = cards.filter((card) => card.preview);
+// The inline script in Gallery.astro already put the cards in today's order. Keep that order for browsing.
+const byDailyOrder = (first: { element: HTMLElement }, second: { element: HTMLElement }) =>
+  Number(first.element.dataset.order) - Number(second.element.dataset.order);
+cards.sort(byDailyOrder);
 const tagOptions = [...tagPicker.querySelectorAll<HTMLElement>('[data-tag-option]')];
 let announceTimer: number | undefined;
 let animation: ReturnType<typeof animate> | undefined;
@@ -134,19 +140,7 @@ function updateDirectory(historyMode?: 'replace' | 'push') {
   const filtered = Boolean(query || hasFilters);
 
   form.toggleAttribute('data-filtered', filtered);
-  if (pickBadge) {
-    pickBadge.hidden = filtered;
-    if (!filtered) {
-      const { index, date } = dailyPick(previewCards.length);
-      const pick = previewCards[index];
-      if (pickBadge.dateTime !== date) {
-        pickBadge.dateTime = pickBadge.title = date;
-        pick.element.querySelector('[data-caption]')!.append(pickBadge);
-      }
-      matchingCards.splice(matchingCards.indexOf(pick), 1);
-      matchingCards.unshift(pick);
-    }
-  }
+  if (pickBadge?.dateTime) pickBadge.hidden = filtered;
 
   const visibleCards = new Set(matchingCards);
   for (const card of cards) card.element.hidden = !visibleCards.has(card);
@@ -376,9 +370,13 @@ window.addEventListener('pageshow', () => {
 });
 
 window.addEventListener('popstate', restoreLocation);
+// A tab left open past midnight UTC gets the new day's order when it comes back.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !pickBadge || pickBadge.hidden) return;
-  if (pickBadge.dateTime !== dailyPick(previewCards.length).date) updateDirectory();
+  const today = new Date().toISOString().slice(0, 10);
+  if (document.hidden || !window.inspiraryDailyOrder || resultList.dataset.orderDate === today) return;
+  window.inspiraryDailyOrder.apply(resultList, today);
+  cards.sort(byDailyOrder);
+  updateDirectory();
 });
 reducedMotion.addEventListener('change', () => {
   animation?.cancel();

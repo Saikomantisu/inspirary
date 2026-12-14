@@ -7,21 +7,22 @@ interface Props {
   name: string;
   slug: string;
   url: string;
+  added: string;
   descriptionText: string;
   tags: string[];
   category: { id: string; name: string };
   preview?: { src: string; srcset: string };
-  eager?: boolean;
-  pickDate?: string;
+  /** Holds the pick of the day badge, which the daily order script moves and shows. */
+  pick?: boolean;
   hidden?: boolean;
 }
 
-const { name, slug, url, descriptionText, tags, category, preview, eager, pickDate, hidden } = Astro.props;
+const { name, slug, url, added, descriptionText, tags, category, preview, pick, hidden } = Astro.props;
 const href = `${import.meta.env.BASE_URL}resources/${category.id}/${slug}/`;
 const cardId = `resource-${category.id}-${slug}`;
 ---
 
-<li id={cardId} class:list={['resource-card', { compact: !preview }]} data-resource data-category={category.id} data-tags={tags.join(' ')} hidden={hidden}>
+<li id={cardId} class:list={['resource-card', { compact: !preview }]} data-resource data-category={category.id} data-tags={tags.join(' ')} data-added={added} hidden={hidden}>
   <a class="resource-link" href={href}>
     <div class="resource-preview">
       {preview ? (
@@ -32,7 +33,7 @@ const cardId = `resource-${category.id}-${slug}`;
           alt=""
           width="1320"
           height="873"
-          loading={eager ? 'eager' : 'lazy'}
+          loading="lazy"
           decoding="async"
         />
       ) : (
@@ -42,8 +43,9 @@ const cardId = `resource-${category.id}-${slug}`;
     <div class="caption">
       <div class="name-row" data-caption>
         <h3 data-name>{name}</h3>
-        {pickDate && (
-          <time class="pick" data-daily-pick datetime={pickDate} title={pickDate}>
+        <span class="new" data-new hidden>New</span>
+        {pick && (
+          <time class="pick" data-daily-pick hidden>
             <Star size={14} weight="Filled" aria-hidden="true" focusable="false" />
             Pick of the day
           </time>
@@ -99,6 +101,17 @@ const cardId = `resource-${category.id}-${slug}`;
   .visit:hover { background: var(--color-accent); color: var(--color-surface); border-color: var(--color-accent); }
   .resource-link:is(:hover, :focus-visible) h3 { color: var(--color-accent); }
   .resource-link:is(:hover, :focus-visible) .resource-preview::after { border-color: var(--color-accent); }
+  .new {
+    padding: .2rem .5rem;
+    color: var(--color-accent);
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: .75rem;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+  }
+  .new[hidden], .pick[hidden] { display: none; }
   .pick {
     display: inline-flex;
     align-items: center;
