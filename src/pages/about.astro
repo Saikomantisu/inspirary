@@ -1,0 +1,129 @@
+---
+import JsonLd from '../components/JsonLd.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { collections } from '../lib/collections';
+import { galleryPages } from '../lib/gallery-pages';
+import { repository } from '../lib/sponsors';
+
+const base = import.meta.env.BASE_URL;
+const total = collections.reduce((count, { resources }) => count + resources.length, 0);
+const lead = galleryPages(base)[0].lead;
+const contributing = `${repository}/blob/master/CONTRIBUTING.md`;
+
+const questions = [
+  {
+    question: 'What is Inspirary?',
+    answer: `Inspirary is a free, open source directory of hand-picked design resources for designers and developers. It lists ${total} resources in ${collections.length} collections: galleries of websites, apps, and page sections for inspiration, plus component libraries, icons, fonts, and images to build with.`,
+  },
+  {
+    question: 'How are resources picked?',
+    answer: 'Each resource is visited before it’s added and gets a short description written by hand. It goes in one collection, with tags for the topics it also covers. Limits on free access are only mentioned once they’ve been checked.',
+  },
+  {
+    question: 'Is Inspirary free?',
+    answer: 'Yes. Browsing needs no account, and the site and its collection files are open source under the MIT License. Some of the listed resources have paid plans, so check each site for its current pricing.',
+  },
+  {
+    question: 'How can I suggest a resource?',
+    answer: 'Open a pull request or an issue on GitHub. The contribution guide explains the format and how screenshots are added.',
+    links: true,
+  },
+];
+
+const absolute = (path: string) => new URL(path, Astro.site).toString();
+const pageUrl = absolute(`${base}about/`);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': `${pageUrl}#page`,
+      name: 'About Inspirary',
+      url: pageUrl,
+      description: lead,
+      isPartOf: { '@id': `${absolute(base)}#website` },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Inspirary', item: absolute(base) },
+          { '@type': 'ListItem', position: 2, name: 'About', item: pageUrl },
+        ],
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      mainEntity: questions.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    },
+  ],
+};
+---
+
+<SiteLayout
+  title="About Inspirary"
+  description="What Inspirary is, how its design resources are picked, and how to suggest one."
+>
+  <JsonLd slot="head" data={structuredData} />
+
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href={base}>Inspirary</a></li>
+      <li aria-current="page">About</li>
+    </ol>
+  </nav>
+
+  <div class="about">
+    <header>
+      <h1>About Inspirary</h1>
+      <p>{lead}</p>
+    </header>
+
+    <section aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Questions</h2>
+      <div class="questions">
+        {questions.map(({ question, answer, links }) => (
+          <div>
+            <h3>{question}</h3>
+            {links ? (
+              <p>Open a pull request or an issue on <a href={repository} target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in a new tab)</span></a>. The <a href={contributing} target="_blank" rel="noopener">contribution guide<span class="sr-only"> (opens in a new tab)</span></a> explains the format and how screenshots are added.</p>
+            ) : (
+              <p>{answer}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</SiteLayout>
+
+<style>
+  .crumbs { margin-top: 1.25rem; font-size: .9375rem; }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .crumbs li + li::before { content: '/'; margin-right: .5rem; color: var(--color-muted); }
+  .crumbs a { color: var(--color-accent); }
+  .crumbs a:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .crumbs [aria-current] { color: var(--color-muted); }
+  .about { margin-block: clamp(1rem, 1.5vw, 1.5rem) clamp(4rem, 7vw, 7rem); max-width: 64rem; }
+  h1, h2, h3 { color: var(--color-ink); font-weight: 590; letter-spacing: -.04em; line-height: 1.1; }
+  h1 { font-size: clamp(3rem, 5vw, 4.5rem); letter-spacing: -.045em; word-spacing: .02em; }
+  header p { max-width: 44rem; margin-top: 1.25rem; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.6; color: var(--color-muted); text-wrap: pretty; }
+  section { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--color-line); }
+  h2 { font-size: clamp(1.6rem, 2.4vw, 2.25rem); }
+  .questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 5vw, 4rem); margin-top: 1.75rem; }
+  h3 { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+  .questions p { margin-top: .5rem; line-height: 1.62; color: var(--color-muted); text-wrap: pretty; }
+  .questions a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .16em; }
+
+  @media (width < 48rem) {
+    .questions { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+  @media (width < 36rem) {
+    h1 { font-size: clamp(2rem, 10.2vw, 3rem); }
+    header p { margin-top: .875rem; }
+  }
+</style>

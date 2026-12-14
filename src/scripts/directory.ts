@@ -39,7 +39,6 @@ const pageHeading = document.querySelector<HTMLElement>('[data-page-heading]')!;
 const pageLead = document.querySelector<HTMLElement>('[data-page-lead]')!;
 const crumbs = document.querySelector<HTMLElement>('[data-crumbs]')!;
 const crumbCurrent = crumbs.querySelector<HTMLElement>('[data-crumb-current]')!;
-const homeOnly = document.querySelector<HTMLElement>('[data-home-only]');
 let category = builtCategory;
 
 const clearFacet = {
@@ -91,7 +90,6 @@ function showPage(page: GalleryPage) {
   pageLead.textContent = page.lead;
   crumbs.hidden = !page.id;
   crumbCurrent.textContent = page.name;
-  if (homeOnly) homeOnly.hidden = Boolean(page.id);
   document.title = page.title;
   const url = new URL(page.path, location.origin).href;
   setMeta('link[rel="canonical"]', url);
