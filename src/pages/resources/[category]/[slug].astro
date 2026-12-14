@@ -10,7 +10,7 @@ import ResourceCard from '../../../components/ResourceCard.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { collectionPath } from '../../../lib/collection-pages';
 import { collections } from '../../../lib/collections';
-import { getGalleryPreview, getOgPreview, getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
+import { getGalleryPreview, getOgPreview, getResourcePreview, getZoomPreview, previewImageOptions } from '../../../lib/resource-previews';
 
 export const getStaticPaths = (() => collections.flatMap((category) =>
   category.resources.map((resource) => ({
@@ -25,6 +25,7 @@ const domain = new URL(resource.url).hostname.replace(/^www\./, '');
 const collectionUrl = collectionPath(gallery, category.slug);
 const preview = getResourcePreview(category.id, resource.slug);
 const ogPreview = preview ? await getOgPreview(preview) : undefined;
+const zoomPreview = preview ? await getZoomPreview(preview) : undefined;
 const current = category.resources.findIndex(({ slug }) => slug === resource.slug);
 const others = [...category.resources.slice(current + 1), ...category.resources.slice(0, current)];
 const related = await Promise.all(others
@@ -70,7 +71,7 @@ const breadcrumbs = JSON.stringify({
       <h1>{resource.name}</h1>
     </header>
     {preview && (
-      <a href={preview.src} class="screenshot" aria-label={`Open full-resolution screenshot of ${resource.name} at ${domain}`}>
+      <a href={zoomPreview} class="screenshot" aria-label={`Open larger screenshot of ${resource.name} at ${domain}`}>
         <span class="domain">{domain}</span>
         <span class="image">
           <Image

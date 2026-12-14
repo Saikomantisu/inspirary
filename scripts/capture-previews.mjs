@@ -48,7 +48,7 @@ if (!missing.length) {
           console.warn('Some assets were still loading on ' + url);
         });
         const png = await page.screenshot({ scale: 'device', animations: 'disabled', timeout: 15000 });
-        const webp = await sharp(png).webp({ lossless: true, effort: 3 }).toBuffer();
+        const webp = await sharp(png).resize({ width: 1920 }).webp({ quality: 85 }).toBuffer();
         const destination = join(outputDir, file);
         await mkdir(dirname(destination), { recursive: true });
         const temporary = destination + '.' + randomUUID() + '.tmp';
