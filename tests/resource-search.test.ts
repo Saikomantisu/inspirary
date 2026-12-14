@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import { parseCollection } from '../src/lib/catalog.ts';
+import { parseCollections } from '../src/lib/catalog.ts';
 import { findResources, indexResource } from '../src/lib/resource-search.ts';
 
 const resources = ['components-and-patterns', 'section-galleries', 'full-websites', 'app-interfaces'].flatMap((category) => {
-  const file = `collections/${category}.md`;
-  const collection = parseCollection(file, readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+  const folder = new URL(`../collections/${category}/`, import.meta.url);
+  const [collection] = parseCollections(Object.fromEntries(readdirSync(folder).map((file) =>
+    [`collections/${category}/${file}`, readFileSync(new URL(file, folder), 'utf8')])));
   return collection.resources.map((resource) => ({
     ...resource,
     category,

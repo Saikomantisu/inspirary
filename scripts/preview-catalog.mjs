@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { parseCollection } from '../src/lib/catalog.ts';
+import { parseCollections } from '../src/lib/catalog.ts';
 
 const git = (...args) => execFileSync('git', args, { maxBuffer: 16 * 1024 * 1024 });
 const paths = (...args) => git(...args).toString().split('\0').filter(Boolean);
@@ -10,15 +10,14 @@ const assets = 'src/assets/previews/';
 const store = 'refs/remotes/origin/website-previews';
 
 function entries(ref) {
-  const files = paths('ls-tree', '-z', '--name-only', ref, 'collections/');
-  return files.filter(file => /^collections\/[^/]+\.md$/.test(file)).flatMap(file => {
-    const { id, resources } = parseCollection(file, git('show', ref + ':' + file).toString());
-    return resources.map(({ slug, url, name }) => {
-      const file = id + '/' + slug + '.webp';
-      const key = createHash('sha256').update(JSON.stringify([file, url])).digest('hex');
-      return { file, url, name, key };
-    });
-  });
+  const files = paths('ls-tree', '-rz', '--name-only', ref, 'collections/')
+    .filter(file => /^collections\/[^/]+\/[^/]+\.md$/.test(file));
+  const sources = Object.fromEntries(files.map(file => [file, git('show', ref + ':' + file).toString()]));
+  return parseCollections(sources).flatMap(({ id, resources }) => resources.map(({ slug, url, name }) => {
+    const file = id + '/' + slug + '.webp';
+    const key = createHash('sha256').update(JSON.stringify([file, url])).digest('hex');
+    return { file, url, name, key };
+  }));
 }
 
 const [mode, output] = process.argv.slice(2);

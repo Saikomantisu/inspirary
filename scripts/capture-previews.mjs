@@ -9,9 +9,9 @@ import { parseCatalog } from '../src/lib/catalog.ts';
 const previewDir = 'src/assets/previews';
 const outputDir = process.env.PREVIEW_OUTPUT_DIR || previewDir;
 async function missingLocalPreviews() {
-  const files = (await readdir('collections')).filter(file => file.endsWith('.md'));
+  const files = (await readdir('collections', { recursive: true })).filter(file => file.endsWith('.md'));
   const catalog = parseCatalog(Object.fromEntries(await Promise.all(files.map(async file =>
-    [file, await readFile(join('collections', file), 'utf8')],
+    [join('collections', file), await readFile(join('collections', file), 'utf8')],
   ))));
   return catalog.flatMap(({ id, resources }) => resources
     .map(({ url, slug }) => ({ url, file: join(id, slug + '.webp') }))

@@ -11,7 +11,8 @@ test('a PR shows the reviewed file, and the merged catalog restores exactly thos
   const cwd = mkdtempSync(join(tmpdir(), 'inspirary-review-'));
   const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const put = (path: string, value: string | Buffer) => writeFileSync(join(cwd, path), value);
-  const entry = (name: string) => '\n## [' + name + '](https://example.org/' + name + ')\n\nDescription.\n\n- **Tags:** design\n';
+  const entry = (name: string, added = '2026-12-14') => put('collections/sites/' + name.toLowerCase() + '.md',
+    '---\nname: ' + name + '\nurl: https://example.org/' + name + '\nadded: ' + added + '\ntags: design\n---\n\nDescription.\n');
   const run = (mode: string) => execFileSync(process.execPath, [
     '--import', createRequire(import.meta.url).resolve('tsx/esm'), resolve('scripts/preview-catalog.mjs'), mode, 'review',
   ], { cwd, env: { ...process.env, GITHUB_EVENT_PATH: join(cwd, 'event.json') } });
@@ -20,13 +21,16 @@ test('a PR shows the reviewed file, and the merged catalog restores exactly thos
   git('config', 'user.name', 'Test');
   git('config', 'user.email', 'test@example.org');
   git('remote', 'add', 'origin', cwd);
-  mkdirSync(join(cwd, 'collections'));
-  put('collections/sites.md', '# Sites\n' + entry('Existing'));
+  mkdirSync(join(cwd, 'collections/sites'), { recursive: true });
+  put('collections/sites/README.md', '# Sites\n');
+  entry('Existing', '2026-12-01');
   git('add', 'collections');
   git('commit', '-m', 'Base catalog');
   const base = git('rev-parse', 'HEAD');
   git('switch', '-c', 'contribution');
-  put('collections/sites.md', '# Sites\n' + entry('Existing') + entry('New') + entry('Manual'));
+  // A contribution adds one file per site, without touching shared files.
+  entry('New');
+  entry('Manual', '2026-12-13');
   mkdirSync(join(cwd, 'src/assets/previews/sites'), { recursive: true });
   put('src/assets/previews/sites/manual.webp', 'manual image');
   git('add', 'collections', 'src');
