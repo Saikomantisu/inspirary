@@ -63,7 +63,7 @@ if (!missing.length) {
           await unlink(temporary);
         }
       } catch (error) {
-        console.error('Failed to capture ' + url + ': ' + error.message);
+        console.error('Failed to capture (' + error.message + ') ' + url);
         process.exitCode = 1;
       } finally {
         await context.close();
