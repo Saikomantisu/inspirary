@@ -9,7 +9,7 @@ import ResourceCard from '../../../components/ResourceCard.astro';
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import { collectionPath } from '../../../lib/collection-pages';
 import { collections } from '../../../lib/collections';
-import { getGalleryPreview, getOgPreview, getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
+import { getGalleryPreview, getResourcePreview, previewImageOptions } from '../../../lib/resource-previews';
 
 export const getStaticPaths = (() => collections.flatMap((category) =>
   category.resources.map((resource) => ({
@@ -24,7 +24,6 @@ const domain = new URL(resource.url).hostname.replace(/^www\./, '');
 const collectionUrl = collectionPath(gallery, category.slug);
 const galleryPaths = [gallery, ...collections.map(({ slug }) => collectionPath(gallery, slug))];
 const preview = getResourcePreview(category.id, resource.slug);
-const ogPreview = preview ? await getOgPreview(preview) : undefined;
 const current = category.resources.findIndex(({ slug }) => slug === resource.slug);
 const others = [...category.resources.slice(current + 1), ...category.resources.slice(0, current)];
 const related = await Promise.all(others
@@ -51,11 +50,9 @@ const breadcrumbs = JSON.stringify({
 <SiteLayout
   title={resource.facts.summary ? `${resource.name}: ${resource.facts.summary} · Inspirary` : `${resource.name} · Inspirary`}
   description={resource.descriptionText}
-  image={ogPreview?.src}
-  imageAlt={ogPreview && `Screenshot of ${resource.name}`}
-  imageWidth={ogPreview?.width}
-  imageHeight={ogPreview?.height}
-  imageType={ogPreview?.type}
+  image={`${gallery}og/${category.id}/${resource.slug}.jpg`}
+  imageAlt={`${resource.name} on Inspirary${preview ? `, with a screenshot of ${domain}` : ''}`}
+  imageType="image/jpeg"
   class="resource-page"
 >
   <a class="back-link" href={collectionUrl} data-back-to-gallery data-gallery-paths={JSON.stringify(galleryPaths)}>
